@@ -8,9 +8,6 @@ resources/ref_genomes/*
 !resources/ref_genomes/readme.md
 
 logs/*
-!logs/cluster/
-logs/cluster/*
-!logs/cluster/readme.md
 
 .snakemake/
 
