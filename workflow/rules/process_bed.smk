@@ -17,7 +17,7 @@ rule sort_filter:
     shell:
         """
         (echo "`date -R`: Sorting and filtering bed file by chromosomes and mappability..." &&
-        sort -k1,1 -k2,2n -k3,3n {input.bed} |&
+        sort -T "$(dirname {output})" -k1,1 -k2,2n -k3,3n {input.bed} |
         bash {params.script} /dev/stdin {output} {params.filt} "{input.mappability}" &&
         echo "`date -R`: Success! Bed file is filtered." || 
         {{ echo "`date -R`: Process failed..."; rm -f {output}; exit 1; }} ) > {log} 2>&1
@@ -36,10 +36,10 @@ rule length_distribution:
     shell:
         """
         (echo "`date -R`: Calculating the read length distribution..." &&
-        awk '{{print $3-$2}}' {input} |&
-        sort -k1,1n |& 
-        uniq -c |& 
-        sed 's/\\s\\s*/ /g' |&
+        awk '{{print $3-$2}}' {input} |
+        sort -T "$(dirname {output})" -k1,1n |
+        uniq -c |
+        sed 's/\\s\\s*/ /g' |
         awk '{{print $2"\\t"$1}}' > {output} &&
         echo "`date -R`: Success! Length distribution is calculated." || 
         {{ echo "`date -R`: Process failed..."; rm {output}; exit 1; }}  ) > {log} 2>&1
@@ -138,11 +138,11 @@ rule reposition:
         -i {input.plus} \
         -g {input.index} \
         -l 6 \
-        -r 0 |& 
+        -r 0 |
         bedtools slop \
         -g {input.index} \
         -l 0 \
-        -r 4 |& 
+        -r 4 |
         awk '{{ if ($3-$2 == 10) {{ print }} }}' \
         > {output.plus} &&
         echo "`date -R`: Success!" || 
@@ -153,11 +153,11 @@ rule reposition:
         -i {input.minus} \
         -g {input.index} \
         -l 0 \
-        -r 6 |& 
+        -r 6 |
         bedtools slop \
         -g {input.index} \
         -l 4 \
-        -r 0 |& 
+        -r 0 |
         awk '{{ if ($3-$2 == 10) {{ print }} }}' \
         > {output.minus} &&
         echo "`date -R`: Success!" || 
@@ -469,7 +469,7 @@ rule genomecov_sim:
     shell:
         """
         (echo "`date -R`: Calculating genome coverage of {input.p_bed}..." &&
-        sort -k1,1 -k2,2n -k3,3n {input.p_bed} | 
+        sort -T "$(dirname {output.plus})" -k1,1 -k2,2n -k3,3n {input.p_bed} |
         bedtools genomecov \
         -i - \
         -g {input.ref_genome} \
@@ -480,7 +480,7 @@ rule genomecov_sim:
         {{ echo "`date -R`: Process failed..."; rm {output.plus}; exit 1; }}  ) > {log} 2>&1
 
         (echo "`date -R`: Calculating genome coverage of {input.m_bed}..." &&
-        sort -k1,1 -k2,2n -k3,3n {input.m_bed} | 
+        sort -T "$(dirname {output.minus})" -k1,1 -k2,2n -k3,3n {input.m_bed} |
         bedtools genomecov \
         -i - \
         -g {input.ref_genome} \
@@ -510,7 +510,7 @@ rule bedGraphToBigWig:
     shell:
         """
         (echo "`date -R`: Converting bedGraph to bigWig..." &&
-        LC_COLLATE=C sort -k1,1 -k2,2n {input.bdg} > {output.sort} &&
+        LC_COLLATE=C sort -T "$(dirname {output.sort})" -k1,1 -k2,2n {input.bdg} > {output.sort} &&
         bedGraphToBigWig {output.sort} {input.index} {output.bw} &&
         echo "`date -R`: Success! Conversion is done." || 
         {{ echo "`date -R`: Process failed..."; rm {output}; exit 1; }}  ) > {log} 2>&1
@@ -535,7 +535,7 @@ rule bedGraphToBigWig_sim:
     shell:
         """
         (echo "`date -R`: Converting bedGraph to bigWig..." &&
-        LC_COLLATE=C sort -k1,1 -k2,2n {input.bdg} > {output.sort} &&
+        LC_COLLATE=C sort -T "$(dirname {output.sort})" -k1,1 -k2,2n {input.bdg} > {output.sort} &&
         bedGraphToBigWig {output.sort} {input.index} {output.bw} &&
         echo "`date -R`: Success! Conversion is done." || 
         {{ echo "`date -R`: Process failed..."; rm {output}; exit 1; }}  ) > {log} 2>&1

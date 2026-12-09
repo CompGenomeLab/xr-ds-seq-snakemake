@@ -5,6 +5,7 @@ rule plot_length:
     output:
         report(
             "results/processed_files/{samples}_{build}_{method}_length_distribution.pdf",
+            caption="../report/length_distribution.rst",
             category="Length Distribution",
         ),
     log:
@@ -151,7 +152,7 @@ rule nucleotide_table_xr_sim:
         script=scriptPath("fa2kmerAbundanceTable.py"),
     shell:
         """
-        len="$(awk 'BEGIN{{RS=">";ORS=""}}{{print length($2)"\\n"}}' {input} | sort | uniq -c | sort -k1,1n | tail -1 | awk '{{print $2}}')"
+        len="$(awk 'BEGIN{{RS=">";ORS=""}}{{print length($2)"\\n"}}' {input} | sort -T "$(dirname {output.filt})" | uniq -c | sort -k1,1n | tail -1 | awk '{{print $2}}')"
 
         ( echo "`date -R`: Filtering by most occurred read length..." &&
         awk -v num="$len" \
@@ -188,10 +189,12 @@ rule plot_nuc:
     output:
         dinuc=report(
             "results/processed_files/{samples}_{build}_{method}_dinucleotideTable.pdf",
+            caption="../report/dinucleotide.rst",
             category="Nucleotide Content",
         ),
         nuc=report(
             "results/processed_files/{samples}_{build}_{method}_nucleotideTable.pdf",
+            caption="../report/nucleotide.rst",
             category="Nucleotide Content",
         ),
     log:
@@ -230,10 +233,12 @@ rule plot_nuc_after_filt:
     output:
         dinuc=report(
             "results/processed_files/{samples}_{build}_{method}_filt_dinucleotideTable.pdf",
+            caption="../report/dinucleotide.rst",
             category="Nucleotide Content",
         ),
         nuc=report(
             "results/processed_files/{samples}_{build}_{method}_filt_nucleotideTable.pdf",
+            caption="../report/nucleotide.rst",
             category="Nucleotide Content",
         ),
     log:
@@ -272,10 +277,12 @@ rule plot_nuc_sim:
     output:
         dinuc=report(
             "results/processed_files/{samples}_{build}_{method}_sim_dinucleotideTable.pdf",
+            caption="../report/dinucleotide.rst",
             category="Nucleotide Content",
         ),
         nuc=report(
             "results/processed_files/{samples}_{build}_{method}_sim_nucleotideTable.pdf",
+            caption="../report/nucleotide.rst",
             category="Nucleotide Content",
         ),
     log:
@@ -368,15 +375,21 @@ rule plot_bam_corr:
     output:
         scatter=report(
             "results/processed_files/scatterplot_PearsonCorr_bigwigScores.pdf",
+            caption="../report/correlation_scatter.rst",
             category="Correlation",
         ),
         tab="results/processed_files/PearsonCorr_bigwigScores.tab",
         heatmap=report(
             "results/processed_files/heatmap_SpearmanCorr_readCounts.pdf",
+            caption="../report/correlation_heatmap.rst",
             category="Correlation",
         ),
         tab2="results/processed_files/SpearmanCorr_readCounts.tab",
-        pca=report("results/processed_files/PCA_readCounts.pdf", category="Correlation"),
+        pca=report(
+            "results/processed_files/PCA_readCounts.pdf",
+            caption="../report/pca.rst",
+            category="Correlation",
+        ),
     log:
         "logs/rule/plot_bam_corr/plot_bam_corr.log",
     benchmark:

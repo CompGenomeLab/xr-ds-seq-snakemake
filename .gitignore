@@ -22,7 +22,7 @@ config/config*
 config/slurm/*
 !config/slurm/config.yaml
 
-report*
+/report*
 
 .DS_Store
 .java

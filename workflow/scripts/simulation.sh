@@ -69,7 +69,7 @@ else
     { echo "`date -R`: Process failed..."; exit 1; }  ) >> $7 2>&1
 
     ( echo "`date -R`: Processing bam file..." && 
-    samtools view -b $6_sorted.bam |&
+    samtools view -b $6_sorted.bam |
     bedtools bamtobed > $5 &&
     { echo "`date -R`: Success! Bam file converted to bed format."; \
     rm $6_sorted.bam; rm $6_sorted.bam.bai; } || 
