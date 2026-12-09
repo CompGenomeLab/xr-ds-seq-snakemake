@@ -32,6 +32,8 @@ Changes since v0.9, to be released as v1.0.
   `ghcr.io/compgenomelab/xr-ds-seq-snakemake`, built for each release tag.
   Run with `--sdm conda apptainer`.
 - `utils` conda environment for the rules that use `wget`, `gzip` or Python.
+- Captions for every figure and table in the Snakemake report.
+- `.snakemake-workflow-catalog.yml` for the Snakemake Workflow Catalog.
 
 ### Changed
 
@@ -48,8 +50,16 @@ Changes since v0.9, to be released as v1.0.
 - The container image moves from `docker://azgarian/snakemake` to GHCR and is
   regenerated from the current environments.
 - Rules are formatted with snakefmt.
-- SLURM profile: at most 100 jobs, `adelab` account and `genomics` partition
-  by default.
+- The SLURM profile uses `snakemake-executor-plugin-slurm` instead of
+  `cluster-generic`: Snakemake now sees when a job fails or is killed. Jobs
+  request memory per rule (measured on full-size samples) and 7 days of
+  runtime. Job logs move from `logs/cluster/` to `.snakemake/slurm_logs/`.
+- The profiles no longer set `rerun-triggers: mtime`, so changed parameters,
+  code or inputs rerun the affected jobs.
+- `config/config.yaml` holds the NHF1 example from the README instead of test
+  samples without data.
+- Snakemake 9 or later is required.
+- GNU `sort` writes its temporary files next to the output instead of `/tmp`.
 
 ### Fixed
 
@@ -58,6 +68,9 @@ Changes since v0.9, to be released as v1.0.
 - Lowercase methods no longer fail the wildcard constraint.
 - Re-running after `_R1`/`_R2` files were renamed no longer schedules the
   sample to be downloaded and processed again.
+- Error messages of shell commands no longer flow into the data of the next
+  command in a pipe (`|&`), where they could end up inside BED or BAM output.
+- The R plots name the plot they save, so R does not write `Rplots.pdf`.
 
 ### Removed
 

@@ -1,6 +1,6 @@
 # XR-seq and Damage-seq workflows
 
-This repository contains xr-seq and damage-seq workflows.  
+This repository contains XR-seq and Damage-seq workflows.
 
 ## Version
 
@@ -33,13 +33,13 @@ Changes between versions are listed in [CHANGELOG.md](CHANGELOG.md).
 - Next, you should create a conda environment with the defined packages:
 
     ```
-    conda create -c conda-forge -c bioconda -n snakemake snakemake=9.8.0
+    conda create -c conda-forge -c bioconda -n snakemake snakemake=9.19.0
 
     conda activate snakemake
 
-    pip install snakemake-executor-plugin-cluster-generic
+    pip install snakemake-executor-plugin-slurm
     ```
-| Note: This workflow was developed and tested with conda version 25.5.1. Every environment in `workflow/envs/` lists its own channels (conda-forge, bioconda) together with `nodefaults`, so the channels in your `.condarc` are not used when Snakemake creates them. Your channel priority setting still applies: the environments are tested to resolve under strict channel priority. Setting it is not mandatory, but it is highly recommended for reproducibility. |  
+| Note: This workflow was developed and tested with conda version 26.1.1. Every environment in `workflow/envs/` lists its own channels (conda-forge, bioconda) together with `nodefaults`, so the channels in your `.condarc` are not used when Snakemake creates them. Your channel priority setting still applies: the environments are tested to resolve under strict channel priority. Setting it is not mandatory, but it is highly recommended for reproducibility. |  
 | --- |
 
 To set strict channel priority:
@@ -73,8 +73,11 @@ recommended by Snakemake:
 - `workflow/`: contains `Snakefile`, the entry point of the workflow, 
     `envs/` where the environments are stored,
     `rules/` where the Snakemake rules are stored, 
-    `scripts/` where the scripts used inside the rules are stored, and 
-    `schemas/` where the schema used to validate the configuration is stored. 
+    `scripts/` where the scripts used inside the rules are stored, 
+    `schemas/` where the schema used to validate the configuration is stored, 
+    and `report/` where the captions of the report figures are stored.
+
+- `.tests/`: contains the unit, dry-run and integration tests (see Tests).
 
 <br>
 
@@ -145,6 +148,7 @@ meta:
 genome:
   build: "hg38"
   link: "ftp://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_48/GRCh38.p14.genome.fa.gz"
+  mappability: "https://bismap.hoffmanlab.org/raw/hg38/k50.umap.bed.gz"
 ```
 
 - `meta`: contains the name of each sample w/o the extension.
@@ -159,10 +163,10 @@ genome:
 
     - `srr_id`: The SRR code of the sample. 
 
-        - Each downloaded raw data with the SRR codes will be named as the 
-            corresponding sample name in the `sample` parameter.  
+        - Raw data downloaded with the SRR codes is named after the sample
+            (its name under `meta`).
 
-        - If a sample have multiple SRR codes, then the code should be provided 
+        - If a sample has multiple SRR codes, then the code should be provided 
             in the given format: `SRRXXXXXXX:SRRXXXXXXX:SRRXXXXXXX` 
 
         - If the fastq file is already provided in the `resources/samples/` 
@@ -201,7 +205,7 @@ genome:
         
             - `name`: Simulation can be either done using the reference genome 
                 or with a provided input file. If an input file
-                will be used, it's SRR code should be given. 
+                will be used, its SRR code should be given. 
                 If the srr file of the input is already provided in the 
                 `resources/input/` directory in gzipped fastq format, 
                 workflow will directly use that file. Even in that case,
@@ -268,7 +272,8 @@ genome:
         is done on the BED files after alignment, together with the `filter`
         regex; alignment and the simulation `.ron` regions are not changed.
         Leave it out or set it to an empty string to turn mappability
-        filtering off.
+        filtering off. If the file is already downloaded, it can be stored as
+        `resources/ref_genomes/{build}/mappability_{build}.bed`.
 
 <br>
 
@@ -277,7 +282,7 @@ genome:
 After adjusting the configuration file, you can run the workflow 
 from `xr-ds-seq-snakemake` directory.
 
-    snakemake --use-conda --cores <user_defined_cores> --keep-going --rerun-incomplete -pr 
+    snakemake --sdm conda --cores <user_defined_cores> --keep-going --rerun-incomplete -pr 
 
 
 | Note: To run the workflow on [Slurm Workload Manager](https://slurm.schedmd.com/srun.html) as set of jobs, `--profile` flag must be provided instead of `--cores`: |  
@@ -285,6 +290,9 @@ from `xr-ds-seq-snakemake` directory.
     snakemake --profile config/slurm
 
 An example of Slurm configuration file can be found in `config/slurm/config.yaml`.
+Set the account, partition, qos and memory values in it for your cluster. Start
+the command from a login node rather than from inside an interactive Slurm job;
+the log of each job is written to `.snakemake/slurm_logs/`.
 
 `--profile` flag can be used to run the pipeline without [Slurm Workload Manager](https://slurm.schedmd.com/srun.html). For this purpose, we have also provided a configuration file at `config/run/config.yaml`, which can be used as follows:
     

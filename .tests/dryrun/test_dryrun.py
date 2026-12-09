@@ -80,6 +80,15 @@ def test_repository_configs_are_valid(configfile, tmp_path):
     assert result.returncode == 0, result.stdout + result.stderr
 
 
+def test_readme_example_matches_config():
+    readme = (REPO / "README.md").read_text()
+    start = readme.index("```\nmeta:") + len("```\n")
+    example = yaml.safe_load(readme[start:readme.index("```", start)])
+    config = yaml.safe_load((REPO / "config" / "config.yaml").read_text())
+    assert example == config, (
+        "The config example in README.md and config/config.yaml differ")
+
+
 ################### Valid configs ##############################################
 
 @pytest.mark.parametrize("product, dinuc", [

@@ -4,7 +4,11 @@ rule cutadapt_se:
         "resources/samples/{samples}.fastq.gz",
     output:
         fastq=temp("results/{method}/{samples}/{samples}_cutadapt.fastq.gz"),
-        qc=report("results/{method}/{samples}/{samples}_cutadapt.qc.txt", category="QC"),
+        qc=report(
+            "results/{method}/{samples}/{samples}_cutadapt.qc.txt",
+            caption="../report/cutadapt.rst",
+            category="QC",
+        ),
     log:
         "logs/rule/cutadapt_se/{samples}_{method}.log",
     benchmark:
@@ -40,7 +44,11 @@ rule cutadapt_pe:
     output:
         fastq1=temp("results/{method}/{samples}/{samples}_cutadapt_1.fastq.gz"),
         fastq2=temp("results/{method}/{samples}/{samples}_cutadapt_2.fastq.gz"),
-        qc=report("results/{method}/{samples}/{samples}_cutadapt.qc.txt", category="QC"),
+        qc=report(
+            "results/{method}/{samples}/{samples}_cutadapt.qc.txt",
+            caption="../report/cutadapt.rst",
+            category="QC",
+        ),
     log:
         "logs/rule/cutadapt_pe/{samples}_{method}.log",
     benchmark:
@@ -79,7 +87,11 @@ rule bowtie2_se:
         sam=temp("results/{method}/{samples}/{samples}_cutadapt_se_{build}.sam"),
         bam="results/{method}/{samples}/{samples}_cutadapt_se_{build}.bam",
     log:
-        report("logs/rule/bowtie2_se/{samples}_{build}_{method}.log", category="QC"),
+        report(
+            "logs/rule/bowtie2_se/{samples}_{build}_{method}.log",
+            caption="../report/bowtie2.rst",
+            category="QC",
+        ),
     benchmark:
         "logs/rule/bowtie2_se/{samples}_{build}_{method}.benchmark.txt"
     conda:
@@ -114,7 +126,11 @@ rule bowtie2_pe:
         sam=temp("results/{method}/{samples}/{samples}_cutadapt_pe_{build}.sam"),
         bam="results/{method}/{samples}/{samples}_cutadapt_pe_{build}.bam",
     log:
-        report("logs/rule/bowtie2_pe/{samples}_{build}_{method}.log", category="QC"),
+        report(
+            "logs/rule/bowtie2_pe/{samples}_{build}_{method}.log",
+            caption="../report/bowtie2.rst",
+            category="QC",
+        ),
     benchmark:
         "logs/rule/bowtie2_pe/{samples}_{build}_{method}.benchmark.txt"
     conda:
@@ -149,7 +165,11 @@ rule bowtie2_se_input:
         sam=temp("results/input/{samples}/{samples}_se_{build}.sam"),
         bam="results/input/{samples}/{samples}_se_{build}.bam",
     log:
-        report("logs/rule/bowtie2_se_input/{samples}_{build}.log", category="QC"),
+        report(
+            "logs/rule/bowtie2_se_input/{samples}_{build}.log",
+            caption="../report/bowtie2.rst",
+            category="QC",
+        ),
     benchmark:
         "logs/rule/bowtie2_se_input/{samples}_{build}.benchmark.txt"
     conda:
@@ -187,7 +207,11 @@ rule bowtie2_pe_input:
         sam=temp("results/input/{samples}/{samples}_pe_{build}.sam"),
         bam="results/input/{samples}/{samples}_pe_{build}.bam",
     log:
-        report("logs/rule/bowtie2_pe_input/{samples}_{build}.log", category="QC"),
+        report(
+            "logs/rule/bowtie2_pe_input/{samples}_{build}.log",
+            caption="../report/bowtie2.rst",
+            category="QC",
+        ),
     benchmark:
         "logs/rule/bowtie2_pe_input/{samples}_{build}.benchmark.txt"
     conda:
@@ -368,7 +392,7 @@ rule bam2bed_se:
         {{ echo "`date -R`: Process failed..."; rm {output}; exit 1; }}  ) >> {log} 2>&1
 
         (echo "`date -R`: Processing bam file..." && 
-        samtools view {params.q_trim} -b {input} |&
+        samtools view {params.q_trim} -b {input} |
         bedtools bamtobed > {output.bed} &&
         echo "`date -R`: Success! Bam file converted to bed format." || 
         {{ echo "`date -R`: Process failed..."; rm {output}; exit 1; }}  ) >> {log} 2>&1
@@ -415,8 +439,8 @@ rule bam2bed_pe:
         {{ echo "`date -R`: Process failed..."; exit 1; }}  ) >> {log} 2>&1
 
         (echo "`date -R`: Processing bam file..." &&
-        samtools view {params.q_trim} {output.bam} |&
-        bedtools bamtobed -bedpe -mate1 |&
+        samtools view {params.q_trim} {output.bam} |
+        bedtools bamtobed -bedpe -mate1 |
         awk '{{\
             if ($9=="+")\
                 print $1"\\t"$2"\\t"$6"\\t"$7"\\t"$8"\\t"$9;\
@@ -458,7 +482,7 @@ rule bam2bed_se_input:
         {{ echo "`date -R`: Process failed..."; rm {output}; exit 1; }}  ) >> {log} 2>&1
 
         (echo "`date -R`: Processing bam file..." && 
-        samtools view {params.q_trim} -b {input} |&
+        samtools view {params.q_trim} -b {input} |
         bedtools bamtobed > {output.bed} &&
         echo "`date -R`: Success! Bam file converted to bed format." || 
         {{ echo "`date -R`: Process failed..."; rm {output}; exit 1; }}  ) >> {log} 2>&1
@@ -503,8 +527,8 @@ rule bam2bed_pe_input:
         {{ echo "`date -R`: Process failed..."; exit 1; }}  ) >> {log} 2>&1
 
         (echo "`date -R`: Processing bam file..." &&
-        samtools view {params.q_trim} {output.bam} |&
-        bedtools bamtobed -bedpe -mate1 |&
+        samtools view {params.q_trim} {output.bam} |
+        bedtools bamtobed -bedpe -mate1 |
         awk '{{\
             if ($9=="+")\
                 print $1"\\t"$2"\\t"$6"\\t"$7"\\t"$8"\\t"$9;\

@@ -1,29 +1,77 @@
-jobs: 100
+# Profile for running every job as a SLURM job.
+# Needs the SLURM executor plugin in the Snakemake environment:
+#   pip install snakemake-executor-plugin-slurm
+# Run with:
+#   snakemake --profile config/slurm
+#
+# Account, partition and qos below are the ones of our cluster; change them
+# for yours. Memory is in MB. Our partition has no time limit, so every job
+# asks for 7 days; the slowest step seen on full-size data took about 2 days.
+# Lower it if your cluster's maximum is shorter.
 
-# Configure for Snakemake >= 8.0
-executor: "cluster-generic"
-cluster-generic-submit-cmd: "sbatch -A {resources.account} -p {resources.partition} -J {rule}.job --qos {resources.qos} --cpus-per-task={threads} -e logs/cluster/{rule}_%A.err --output=/dev/null" 
-software-deployment-method: "conda"
+executor: slurm
+# Our cluster has no SLURM accounting database, so sacct cannot report job
+# states; squeue can. Remove this line on clusters where sacct works.
+slurm-status-command: squeue
+jobs: 100
+software-deployment-method: conda
 
 printshellcmds: True
 keep-going: True
 rerun-incomplete: True
-rerun-triggers: "mtime"
 
-# set-resources: [
-#   bowtie2_se:partition='mid_mdbf', 
-#   bowtie2_pe:partition='mid_mdbf',
-#   bowtie2_se_input:partition='mid_mdbf', 
-#   bowtie2_pe_input:partition='mid_mdbf',
-#   bam2bed_se:partition='mid_mdbf',
-#   bam2bed_pe:partition='mid_mdbf',
-#   bam2bed_se_input:partition='mid_mdbf',
-#   bam2bed_pe_input:partition='mid_mdbf',
-#   simulation_ds:partition='mid_mdbf',
-#   simulation_xr:partition='mid_mdbf',
-#   ]
+default-resources:
+  slurm_account: adelab
+  slurm_partition: genomics
+  qos: adelab
+  mem_mb: 4000
+  runtime: "7d"
 
-# default-resources: [account='investor', partition='mid_investor', qos="mid_investor"]
-#default-resources: [account='users', partition='long_mdbf', qos="long_mdbf"]
-# default-resources: [account='mdbf', partition='mid_mdbf', qos="mid_mdbf"]
-default-resources: [account='adelab', partition='genomics', qos="adelab"]
+# Peak memory measured on full-size samples, with about 50% headroom.
+set-resources:
+  simulation_ds:
+    mem_mb: 80000
+  simulation_xr:
+    mem_mb: 80000
+  sort_rmPG_se:
+    mem_mb: 24000
+  sort_rmPG_pe:
+    mem_mb: 24000
+  bam2bed_se:
+    mem_mb: 24000
+  bam2bed_pe:
+    mem_mb: 24000
+  bam2bed_se_input:
+    mem_mb: 24000
+  bam2bed_pe_input:
+    mem_mb: 24000
+  mark_duplicates_se:
+    mem_mb: 16000
+  mark_duplicates_pe:
+    mem_mb: 16000
+  bam_correlation:
+    mem_mb: 16000
+  plot_bam_corr:
+    mem_mb: 16000
+  genome_build:
+    mem_mb: 12000
+  bowtie2_se:
+    mem_mb: 8000
+  bowtie2_pe:
+    mem_mb: 8000
+  bowtie2_se_input:
+    mem_mb: 8000
+  bowtie2_pe_input:
+    mem_mb: 8000
+  sort_filter:
+    mem_mb: 8000
+  fastqc_se:
+    mem_mb: 6000
+  fastqc_pe:
+    mem_mb: 6000
+  genomecov_ds:
+    mem_mb: 6000
+  genomecov_xr:
+    mem_mb: 6000
+  genomecov_sim:
+    mem_mb: 6000

@@ -3,7 +3,11 @@ rule fastqc_se:
     input:
         "resources/samples/{samples}.fastq.gz",
     output:
-        html=report("results/processed_files/{samples}_fastqc.html", category="QC"),
+        html=report(
+            "results/processed_files/{samples}_fastqc.html",
+            caption="../report/fastqc.rst",
+            category="QC",
+        ),
         zip="results/processed_files/{samples}_fastqc.zip",
     log:
         "logs/rule/fastqc_se/{samples}.log",
@@ -39,7 +43,9 @@ rule fastqc_pe:
         "resources/samples/{samples}_{ext}.fastq.gz",
     output:
         html=report(
-            "results/processed_files/{samples}_{ext}_fastqc.html", category="QC"
+            "results/processed_files/{samples}_{ext}_fastqc.html",
+            caption="../report/fastqc.rst",
+            category="QC",
         ),
         zip="results/processed_files/{samples}_{ext}_fastqc.zip",
     log:

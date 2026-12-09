@@ -1,0 +1,1 @@
+Nucleotide frequency at each read position for ``{{ snakemake.wildcards.samples }}``, computed on reads of the most common length. Damage-seq reads are shown before (no suffix) and after (``filt``) filtering by the damage motif; ``sim`` plots show the simulated reads.
