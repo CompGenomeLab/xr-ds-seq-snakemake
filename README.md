@@ -4,8 +4,8 @@ This repository contains XR-seq and Damage-seq workflows.
 
 ## Version
 
-This is `dev`, where v1.0 is being prepared. Released versions are git tags;
-the latest is `v0.9` (`5d31014`, 2025-07-24), which is what `main` holds.
+Released versions are git tags; the latest is `v1.0` (2026-12-09), which is
+what `main` holds. Development continues on `dev`.
 Changes between versions are listed in [CHANGELOG.md](CHANGELOG.md).
 
 <br>
