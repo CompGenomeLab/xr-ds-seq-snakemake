@@ -9,13 +9,7 @@ README on `main`.
 
 ## Version
 
-| | |
-|---|---|
-| Branched from | `main` at `028b10e` (2025-02-28), after v0.6.1, 4 commits before release **v0.9** |
-| Compatible with | v0.9-era configs (same `meta` / `genome` layout), with this branch's own `config_initial.yaml` |
-| Not included | the last v0.9 commits (RG headers in Bowtie2, 16 threads, env updates, config notebook), all of v1.0 (per-sample `params`, XR trimming default), and `simulation-mode` |
-
-Rebase onto `main` (v0.9) before merging anything back.
+Branched from `main` at release v0.6.1 (`028b10e`, 2025-02-28).
 
 ## Why
 
