@@ -44,5 +44,12 @@ Full tables: `report/`. Figures: `figs/`.
 Scripts in `scripts/` run in order `01` to `07` and use absolute paths to the
 original run (`ROOT=` at the top of each). They expect the finished pipeline
 outputs for the two samples, a separate conda env in `env/` (bedtools, boquila
-0.6.1, bowtie2, pandas, statsmodels, matplotlib) and the downloads listed in
-`03_covariates.sh`. `work/` (~45 GB of intermediates) was not kept.
+0.6.1, bowtie2, pandas, statsmodels, matplotlib) and these files in `downloads/`
+(fetched by hand, not by the scripts):
+
+- `k24.umap.bed.gz`: Umap k24 hg38 mappability (Hoffman lab)
+- `wgEncodeHaibGenotypeHelas3RegionsRep2.bedLogR.gz`: ENCODE HAIB HeLa-S3 CN (hg19)
+- `wgEncodeUwRepliSeqHelas3WaveSignalRep1.bigWig`: ENCODE UW HeLa-S3 Repli-seq (hg19)
+- `hg19ToHg38.over.chain.gz`: UCSC liftOver chain
+
+`work/` (~45 GB of intermediates) was not kept.
