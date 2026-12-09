@@ -1,249 +1,127 @@
-# XR-seq and Damage-seq workflows
+# `mapping` branch: recovering unmapped XR-seq reads
 
-This repository contains xr-seq and damage-seq workflows.  
+This branch exists for one task: **finding out why part of our in-house
+XR-seq reads fail to align, and testing ways to recover them.** It is a
+working branch for that question, not a release of the pipeline. Only the
+steps up to an aligned BAM/BED are adjusted here. For general use
+(installation, configuration, the full XR-seq / Damage-seq workflow) see the
+README on `main`.
 
-## Version
+## Why
 
-`main` is release v0.9 (branch `v0.9`, `5d31014`, 2025-07-24).
+XR-seq reads are short (about 20-30 nt) excised oligomers that carry the
+damage site. The dipyrimidine lesion is usually 6-8 nt from the 3' end. A
+polymerase copying across that site during library preparation can put in the
+wrong base. A short read with a mismatch, or a read made of adapter or other
+artefact sequence, is easily lost at alignment.
 
-<br>
+The branch tests these explanations:
 
-## Installation
+| Hypothesis | What is tried | Where |
+|---|---|---|
+| Unmapped reads are artefacts (adapter dimers, repeated sequences) | Drop reads that exactly match FastQC "overrepresented sequences"; collapse identical reads | `filter_overrepresented`, `fastx_collapser_se_filtered` |
+| TT read as CC at the lesion | Rewrite every TT to CC, one variant per TT, and realign the reads that were unmapped | `process_fasta_T2C` + `tt_to_cc_converter.py` |
+| T read as C at the damage site only | T→C at positions -7 and -8 from the 3' end | `workflow/scripts/t2c_damsite.sh` |
+| The bases at the damage site block alignment | Mask positions -7/-8 with `NN` and realign | `mask_positions` (in `fastq2bed.smk`) |
+| The aligner is too strict for short reads | bowtie2 `--very-sensitive`; `bwa aln` with seed length, mismatch, gap and seed-mismatch options | `alignment.smk` |
 
-- This workflow is prepared using 
-    [Snakemake](https://snakemake.readthedocs.io/en/stable/) workflow management 
-    system and [conda](https://docs.conda.io/en/latest/)
+Samples come from several polymerases (Taq, Q5, Kappa) and extraction
+protocols (Hirt). Comparing mapping rates between them is part of the same
+question.
 
-- To run the workflow, you should have conda installed for environment 
-    management. All the other packages including Snakemake and their 
-    dependencies can be obtained automatically through environments prepared 
-    for each step of the workflow. You can follow the installation steps from 
-    [the link](https://docs.conda.io/projects/conda/en/latest/user-guide/install/download.html).
+## Active workflow
 
-- Initially, you should clone the repository and navigate into the directory: 
-
-    ```
-    git clone https://github.com/CompGenomeLab/xr-ds-seq-snakemake.git
-        
-    cd xr-ds-seq-snakemake
-    ```
-
-- Next, you should create a conda environment with the defined packages:
-
-    ```
-    conda create -c conda-forge -c bioconda -n snakemake snakemake=9.8.0
-
-    conda activate snakemake
-
-    pip install snakemake-executor-plugin-cluster-generic
-    ```
-| Note: This workflow was developed and tested with conda version 25.5.1. For reproducibility, we used the following channel order and strict channel priority. This is not mandatory, but documents the configuration used for this workflow. |  
-| --- |
-When you run `conda config --show`, you should see the order below:
-
-```yaml
-channel_priority: strict
-channels:
-  - conda-forge
-  - bioconda
-  - defaults
-```
-
-<br>
-
-## Directory Structure
-
-This workflow is prepared according to the 
-[structure](https://snakemake.readthedocs.io/en/stable/snakefiles/deployment.html) 
-recommended by Snakemake: 
-
-- `config/`: contains the configuration files.
-
-- `logs/`: contains the log files of each step. 
-    This folder will automatically appear when you run the workflow.
-
-- `report/`: contains the description files of figures,
-    which will be used in reports.
-
-- `resources/`: contains `samples/` where the raw XR-seq and Damage-seq data 
-    are stored, `input/` where the input files are stored, 
-    and `ref_genomes/` where the reference genome files are stored. 
-    Reference genome files can be automatically produced by the workflows, 
-    if they are properly defined in the config files.  
-
-- `results/`: contains the generated files and figures. 
-    This folder will automatically appear when you run the workflow.
-
-- `workflow/`: contains `envs/` where the environments are stored,
-    `rules/` where the Snakemake rules are stored, and 
-    `scripts/` where the scripts used inside the rules are stored. 
-
-<br>
-
-## Configuration file
-
-Before running the workflow, you should edit the configuration files. 
-Both XR-seq and Damage-seq workflows run with the same configuration files, 
-namely: `config_initial.yaml` and `config.yaml`. 
-In most of the cases, `config_initial.yaml` file shouldn't be modified 
-by the user since it contains the configuration settings that are common for 
-all XR-seq and Damage-seq experiments. A config example and description 
-of each parameter for "config.yaml" are given below:
+`Snakefile` includes `workflow/rules/fastq2bed_alt.smk`, not the standard
+`fastq2bed.smk`. Its target is `results/XR/<sample>/<sample>_hg38.bam` for the
+samples listed in `samples` in `Snakefile`. Currently these are the 8 `*HirtTaq`
+libraries: CSB, DDB2, NHF1 and XPC, each UVB and UVC, 2 h.
 
 ```
-meta: 
-  NHF1_CPD_1h_XR_rep1:
-    srr_id: "SRR3062593:SRR3062594:SRR3062595" 
-    method: "XR"
-    layout: "single"
-    product: "CPD"
-    simulation:
-      enabled: True
-      input: 
-        name: "SRR5461463"
-        layout: "paired"
-  NHF1_CPD_1h_XR_rep2:
-    srr_id: "SRR3062596:SRR3062597:SRR3062598" 
-    method: "XR"
-    layout: "single"
-    product: "CPD"
-    simulation:
-      enabled: True
-      input: 
-        name: "SRR5461463"
-        layout: "paired"
-  NHF1_CPD_1h_DS_rep1:
-    srr_id: "SRR5461433" 
-    method: "DS"
-    layout: "paired"
-    product: "CPD"
-    simulation:
-      enabled: True
-      input: 
-        name: "SRR5461463"
-        layout: "paired"
-  NHF1_CPD_1h_DS_rep2:
-    srr_id: "SRR5461434" 
-    method: "DS"
-    layout: "paired"
-    product: "CPD"
-    simulation:
-      enabled: True
-      input: 
-        name: "SRR5461463"
-        layout: "paired"
-
-genome:
-  build: "hg38"
-  link: "ftp://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_48/GRCh38.p14.genome.fa.gz"
+resources/samples/<sample>.fastq.gz
+  │ cutadapt_se                   adapter trimming
+  │ fastqc_se_after_cutadapt  →  extract_overrepresented
+  │ filter_overrepresented        drop reads equal to an overrepresented sequence
+  │ fastx_collapser_se_filtered   collapse identical reads (FASTA)
+  ▼
+bowtie2_se_filtered  ──► aligned  _filt_cutadapt_se_hg38.bam
+  │ --un
+  ▼
+unmapped reads
+  │ process_fasta_T2C             every TT→CC variant + original
+  ▼
+bowtie2_se_T2C       ──► aligned  _T2C_cutadapt_se_hg38.bam
+                                    │
+merge_bams (filtered + T2C) ────────┘
+  │ bam2bed_se_filtered           sort, index, samtools filter, bamtobed
+  ▼
+results/XR/<sample>/<sample>_hg38.{bam,bam.bai,bed}
 ```
 
-- `meta`: contains the name of each sample w/o the extension.
-    Using the given sample name, the workflow will look for `{SAMPLE}.fastq.gz` 
-    as raw data. Therefore, the fastq file must be gzipped before running the 
-    workflow. If the layout of the given sample is paired-end, the workflow will 
-    look for `{SAMPLE}_R1.fastq.gz`, `{SAMPLE}_R2.fastq.gz` or 
-    `{SAMPLE}_1.fastq.gz`, `{SAMPLE}_2.fastq.gz` as raw data. Therefore, 
-    paired-end sample files must contain `_R1/2` or `_1/2` suffixes and the 
-    suffixes should not be given to the sample names under `meta`. The 
-    description of parameters under each sample name are below: 
+Other target lines in `input_rule()` in `Snakefile` are commented out. Turn
+them on for intermediate outputs (cutadapt / masked BAMs, FastQC of unmapped
+reads, nucleotide tables).
 
-    - `srr_id`: The SRR code of the sample. 
+## Rule files and scripts
 
-        - Each downloaded raw data with the SRR codes will be named as the 
-            corresponding sample name in the `sample` parameter.  
+| File | Role on this branch |
+|---|---|
+| `workflow/rules/fastq2bed_alt.smk` | **Active.** Filtering, collapsing, TT→CC rescue, merge (above). |
+| `workflow/rules/fastq2bed.smk` | Standard mapping, plus the unmapped-read variants: `mask_positions`, `bowtie2_se_masked`, `process_fastq_T2C`, `filter_adapter_reads`, `*_unmapped` overrepresented filtering. Not included by `Snakefile`. Switch the `include:` to use it. |
+| `workflow/rules/alignment.smk` | Aligner comparison: `bowtie2_se`, `bowtie2_se_sensitive`, `bwa_se`, `bwa_se_sensitive1-5` (`-l 15`, `-n 3`, `-e 0`, `-k 3`, all combined). Commented out in `Snakefile`. |
+| `workflow/rules/fastqc.smk` | Adds FastQC after cutadapt and on unmapped reads. |
+| `workflow/scripts/tt_to_cc_converter.py` | Writes one TT→CC variant per TT position, then the original read. |
+| `workflow/scripts/t2c_damsite.sh` | FASTQ T→C at positions -7/-8 from the 3' end. |
+| `workflow/scripts/combine_lane.sh` | SLURM array job: concatenates `L001` + `L002` R1 FASTQs per sample, then deletes the lane files. |
+| `workflow/scripts/snakemake.sh` | SLURM job that runs `snakemake --profile config/slurm`. |
 
-        - If a sample have multiple SRR codes, then the code should be provided 
-            in the given format: `SRRXXXXXXX:SRRXXXXXXX:SRRXXXXXXX` 
+## Running
 
-        - If the fastq file is already provided in the `resources/samples/` 
-            directory, workflow will directly use that file. In such a case,
-            you don't have to provide this parameter.
+1. Put the raw lane files in `resources/samples/` and merge lanes:
 
-    - `method`: Whether the given sample is subjected to 
-        XR-seq or Damage-seq experiments. 
-        'XR' or 'DS' (case-insensitive).
+   ```bash
+   sbatch workflow/scripts/combine_lane.sh   # writes <sample>_R1.fastq.gz, deletes the lane files
+   ```
 
-    - `layout`: Whether the given sample is sequenced as 
-        paired-end or single-end. 
-        'Single' or 'Paired' (case-insensitive).
+   The rules read `resources/samples/<sample>.fastq.gz`. Rename the merged
+   files if needed. Adjust `--array` in the script to the number of samples.
+   The account, partition and log paths in it are hardcoded for our cluster.
 
-    - `product`: Damage type of each sample. Currently damages below are 
-        available can be provided as (case-insensitive):
+2. Pick the samples in the `samples` list in `Snakefile`. Each one also needs
+   an entry under `meta` in `config/config.yaml`; 41 in-house libraries are
+   listed there. Samples have no `srr_id`; they are local files.
 
-        - (6-4)PP: `64`, `64pp`, `(6-4)pp`, `6-4pp`;
-        - CPD: `CPD`;
-        - Cisplatin: `cisplatin`;
-        - Oxaliplatin: `oxaliplatin`. 
+3. Run:
 
-    - `simulation`: 
-    
-        - `enabled`: True if you want to generate simulated reads of 
-        your sample via [boquila](https://github.com/CompGenomeLab/boquila). 
-        If not, False should be provided.
+   ```bash
+   sbatch workflow/scripts/snakemake.sh
+   # or directly
+   snakemake --use-conda --profile config/slurm
+   ```
 
-        - `input`: If simulation will be done without an input file, `input` 
-                parameter and its subparameters should be removed.
-                Contains `name` and `layout` parameters:
-        
-            - `name`: Simulation can be either done using the reference genome 
-                or with a provided input file. If an input file
-                will be used, it's SRR code should be given. 
-                If the srr file of the input is already provided in the 
-                `resources/input/` directory in gzipped fastq format, 
-                workflow will directly use that file. Even in that case,
-                this parameter should be used as it will be used to set the name
-                of the input file.
+Configuration differences from `main`:
 
-            - `layout`: Whether the given input file is sequenced as 
-                paired-end or single-end. 
-                'Single' or 'Paired' (case-insensitive).
+- `config/config_initial.yaml`: the XR adapter has the index in a different
+  position (`...CCAGTCACNNNNNNATCTCG...`), and there is an extra
+  `cutadapt_alt` key.
+- Genome: GENCODE release 47.
+- SLURM profile: submits with `--qos`.
 
-- `genome`: Contains 2 parameters, which are `build` and `link`.
+## Caveats when reading the results
 
-    - `build`: The name of the reference genome that the workflow will use.
-        Any name desired by the user can be used.
+- **Collapsed reads lose their counts.** After `fastx_collapser` each
+  sequence appears once, with its copy number in the read name (`id-count`).
+  The BAM/BED files therefore count distinct sequences, not reads.
+- **TT→CC creates several variants per read.** Each variant is aligned on its
+  own. One original read can align more than once, at different positions,
+  and the original sequence (already unmapped once) is aligned again. Unless
+  only one alignment per read is kept, rescued reads can be counted twice.
+- Reads that differ from an overrepresented sequence by one base are kept;
+  only exact matches are removed.
+- Some outputs are written to fixed paths, and `.ncbi/user-settings.mkfg` is
+  committed here. Both are local to this branch and should not be merged
+  as-is.
 
-    - `link`: The url of the reference fasta file to be retrieved. The file 
-        should be gzipped.
+## Status
 
-    - If the genome file is already downloaded, `link` parameter can be set as 
-        an empty string. The genome file should be stored in 
-        `resources/ref_genomes/{build}/` named as `genome_{build}.fa` 
-        where `{build}` should be the string given in `build` parameter.
-
-    - In addition, if bowtie2 indexing is completed as well, it can be stored in
-        `resources/ref_genomes/{build}/Bowtie2/`, with files having 
-        `genome_{build}` prefix. However, since snakemake re-runs a rule if an 
-        input file is modified, one should check the modification date of the
-        index files - date must be older than that of genome file - to prevent
-        overwriting the already prepared index files.   
-
-<br>
-
-## Usage
-
-After adjusting the configuration file, you can run the workflow 
-from `xr-ds-seq-snakemake` directory.
-
-    snakemake --use-conda --cores <user_defined_cores> --keep-going --rerun-incomplete -pr 
-
-
-| Note: To run the workflow on [Slurm Workload Manager](https://slurm.schedmd.com/srun.html) as set of jobs, `--profile` flag must be provided instead of `--cores`: |  
-| --- |
-    snakemake --profile config/slurm
-
-An example of Slurm configuration file can be found in `config/slurm/config.yaml`.
-
-`--profile` flag can be used to run the pipeline without [Slurm Workload Manager](https://slurm.schedmd.com/srun.html). For this purpose, we have also provided a configuration file at `config/run/config.yaml`, which can be used as follows:
-    
-    snakemake --profile config/run
-
-<br>
-
-To generate detailed HTML report files, 
-the code below should be run after workflow:
-
-```
-snakemake --report report.zip
-```
+Experimental and not merged into `main`. Record here which rescue step is
+kept, and the mapping rates before and after, once that is decided.
