@@ -1,22 +1,27 @@
 
 rule sort_filter:
     input:
-        lambda w: input4rule(w, config["meta"], "sort_filter"),
+        bed=lambda w: input4rule(w, config["meta"], "sort_filter"),
+        mappability=mappabilityInput,
     output:
         "results/{method}/{samples}/{samples}_{build}_sorted_chr.bed",
     params:
         filt=config["filter"],
+        mappability_link=mappabilityLink(),
+        script=scriptPath("filter_bed.sh"),
     log:
         "logs/rule/sort_filter/{samples}_{build}_{method}.log",
     benchmark:
         "logs/rule/sort_filter/{samples}_{build}_{method}.benchmark.txt",
+    conda:
+        "../envs/preprocess.yaml"
     shell:  
         """
-        (echo "`date -R`: Sorting and filtering bed file by chromosomes..." &&
-        sort -k1,1 -k2,2n -k3,3n {input} |&
-        egrep {params.filt} > {output} &&
+        (echo "`date -R`: Sorting and filtering bed file by chromosomes and mappability..." &&
+        sort -k1,1 -k2,2n -k3,3n {input.bed} |&
+        bash {params.script} /dev/stdin {output} {params.filt} "{input.mappability}" &&
         echo "`date -R`: Success! Bed file is filtered." || 
-        {{ echo "`date -R`: Process failed..."; rm {output}; exit 1; }} ) > {log} 2>&1
+        {{ echo "`date -R`: Process failed..."; rm -f {output}; exit 1; }} ) > {log} 2>&1
         """
 
 rule length_distribution:
@@ -230,9 +235,33 @@ rule bed2fasta_xr:
         {{ echo "`date -R`: Process failed..."; rm {output}; exit 1; }}  ) > {log} 2>&1
         """
 
-rule bed2fasta_input:
+rule filter_input:
     input:
         bed=lambda w: input4rule(w, config["meta"], "bed2fasta_input"),
+        mappability=mappabilityInput,
+    output:
+        "results/input/{samples}/{samples}_{build}_filt.bed",
+    params:
+        filt=config["filter"],
+        mappability_link=mappabilityLink(),
+        script=scriptPath("filter_bed.sh"),
+    log:
+        "logs/rule/filter_input/{samples}_{build}.log",
+    benchmark:
+        "logs/rule/filter_input/{samples}_{build}.benchmark.txt",
+    conda:
+        "../envs/preprocess.yaml"
+    shell:
+        """
+        (echo "`date -R`: Filtering input reads by chromosomes and mappability..." &&
+        bash {params.script} {input.bed} {output} {params.filt} "{input.mappability}" &&
+        echo "`date -R`: Success! Input reads are filtered." || 
+        {{ echo "`date -R`: Process failed..."; rm -f {output}; exit 1; }} ) > {log} 2>&1
+        """
+
+rule bed2fasta_input:
+    input:
+        bed=rules.filter_input.output,
         genome=rules.genome_download.output,
     output:
         "results/input/{samples}/{samples}_{build}.fasta",

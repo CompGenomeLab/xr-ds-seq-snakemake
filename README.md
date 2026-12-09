@@ -244,7 +244,7 @@ genome:
         `config_initial.yaml`. Settings outside this table (e.g. `filter`)
         cannot be set per sample.
 
-- `genome`: Contains 2 parameters, which are `build` and `link`.
+- `genome`: Contains `build`, `link` and the optional `mappability`.
 
     - `build`: The name of the reference genome that the workflow will use.
         Any name desired by the user can be used.
@@ -263,6 +263,18 @@ genome:
         input file is modified, one should check the modification date of the
         index files - date must be older than that of genome file - to prevent
         overwriting the already prepared index files.   
+
+    - `mappability`: The url of a BED file (gzipped or not) listing the
+        mappable regions of the genome, e.g. Umap k50 for hg38:
+        `https://bismap.hoffmanlab.org/raw/hg38/k50.umap.bed.gz`. A single
+        k-mer track is used for every sample. When given, sample reads,
+        input reads and simulated reads are all kept only if they lie fully
+        inside a mappable region (`bedtools intersect -u -f 1.0`). Filtering
+        is done on the BED files after alignment, together with the `filter`
+        regex; alignment and the simulation `.ron` regions are not changed.
+        Leave it out or set it to an empty string to turn mappability
+        filtering off. Changing the url or `filter` re-runs the filtering
+        steps and everything downstream of them.
 
 <br>
 

@@ -18,6 +18,29 @@ rule genome_download:
         {{ echo "`date -R`: Process failed..."; exit 1; }} ) > {log} 2>&1
         """
 
+rule mappability_download:
+    output:
+        "resources/ref_genomes/{build}/mappability_{build}.bed"
+    params:
+        link=mappabilityLink(),
+    log:
+        "logs/rule/mappability_download/{build}.log",
+    benchmark:
+        "logs/rule/mappability_download/{build}.benchmark.txt",
+    shell:
+        """
+        (echo "`date -R`: Downloading {wildcards.build} mappability file..." &&
+        wget {params.link} -O {output}.download &&
+        if gzip -t {output}.download 2>/dev/null; then
+            gunzip -c {output}.download > {output}
+        else
+            mv {output}.download {output}
+        fi &&
+        rm -f {output}.download &&
+        echo "`date -R`: Success!" ||
+        {{ echo "`date -R`: Process failed..."; rm -f {output} {output}.download; exit 1; }} ) > {log} 2>&1
+        """
+
 rule genome_build:
     input:
         rules.genome_download.output,
