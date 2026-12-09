@@ -9,6 +9,10 @@ Environment variables:
     XRDS_TEST_CORES     cores for Snakemake (default 4)
     XRDS_CONDA_PREFIX   where conda environments are created and reused
                         (default .snakemake/conda of the repository)
+    XRDS_SDM            software deployment, e.g. "conda apptainer" to run
+                        in the workflow's container (default "conda")
+    XRDS_APPTAINER_PREFIX
+                        where Snakemake stores the pulled container image
     XRDS_TEST_WORKDIR   run in this directory and keep it, instead of a
                         temporary one
     XRDS_UPDATE_EXPECTED=1
@@ -92,7 +96,10 @@ def snakemake(workdir, *args):
          "-s", str(REPO / "workflow" / "Snakefile"),
          "--directory", str(workdir),
          "--configfile", str(CONFIG),
-         "--sdm", "conda", "--conda-prefix", conda_prefix,
+         "--sdm", *os.environ.get("XRDS_SDM", "conda").split(),
+         "--conda-prefix", conda_prefix,
+         *(["--apptainer-prefix", os.environ["XRDS_APPTAINER_PREFIX"]]
+           if "XRDS_APPTAINER_PREFIX" in os.environ else []),
          "--cores", os.environ.get("XRDS_TEST_CORES", "4"),
          *args],
         capture_output=True, text=True,

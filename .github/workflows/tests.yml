@@ -36,6 +36,13 @@ jobs:
         run: snakefmt --check workflow/
       - name: Lint
         run: snakemake -s workflow/Snakefile --lint
+      - name: Dockerfile matches the conda environments
+        run: |
+          snakemake -s workflow/Snakefile --containerize > /tmp/Dockerfile
+          diff <(sed 1d /tmp/Dockerfile) <(sed 1d Dockerfile) || {
+            echo "Dockerfile is out of date: regenerate it with snakemake --containerize (keep the pinned FROM line)"
+            exit 1
+          }
       - name: Unit tests
         run: pytest -rA .tests/unit/test_scripts.py
       - name: Dry-run tests

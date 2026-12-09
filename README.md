@@ -293,6 +293,15 @@ An example of Slurm configuration file can be found in `config/slurm/config.yaml
     
     snakemake --profile config/run
 
+To run every step inside the workflow's container instead of creating the
+conda environments locally, add `apptainer` to the software deployment
+(requires [Apptainer](https://apptainer.org) or Singularity):
+
+    snakemake --sdm conda apptainer --cores <user_defined_cores> --keep-going --rerun-incomplete -pr
+
+The image (`ghcr.io/compgenomelab/xr-ds-seq-snakemake`) contains all
+environments of `workflow/envs/` and is published for each release.
+
 <br>
 
 To generate detailed HTML report files, 
