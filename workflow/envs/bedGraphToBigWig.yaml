@@ -1,3 +1,7 @@
 name: bedGraphToBigWig
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
 dependencies:
   - bioconda::ucsc-bedgraphtobigwig ==482

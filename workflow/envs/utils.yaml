@@ -1,0 +1,9 @@
+name: utils
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
+dependencies:
+  - conda-forge::python =3.12
+  - conda-forge::wget ==1.25.0
+  - conda-forge::gzip ==1.14

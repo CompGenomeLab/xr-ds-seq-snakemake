@@ -38,16 +38,13 @@ the latest is `v0.9` (`5d31014`, 2025-07-24), which is what `main` holds.
 
     pip install snakemake-executor-plugin-cluster-generic
     ```
-| Note: This workflow was developed and tested with conda version 25.5.1. For reproducibility, we used the following channel order and strict channel priority. This is not mandatory, but documents the configuration used for this workflow. |  
+| Note: This workflow was developed and tested with conda version 25.5.1. Every environment in `workflow/envs/` lists its own channels (conda-forge, bioconda) together with `nodefaults`, so the channels in your `.condarc` are not used when Snakemake creates them. Your channel priority setting still applies: the environments are tested to resolve under strict channel priority. Setting it is not mandatory, but it is highly recommended for reproducibility. |  
 | --- |
-When you run `conda config --show`, you should see the order below:
 
-```yaml
-channel_priority: strict
-channels:
-  - conda-forge
-  - bioconda
-  - defaults
+To set strict channel priority:
+
+```
+conda config --set channel_priority strict
 ```
 
 <br>
