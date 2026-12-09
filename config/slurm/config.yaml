@@ -8,7 +8,6 @@ software-deployment-method: "conda"
 printshellcmds: True
 keep-going: True
 rerun-incomplete: True
-rerun-triggers: "mtime"
 
 # set-resources: [
 #   bowtie2_se:partition='mid_mdbf', 
