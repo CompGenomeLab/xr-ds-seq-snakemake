@@ -1,0 +1,20 @@
+[1000000] bins kept: 2426
+[100000] bins kept: 23943
+            sample            mode  spearman_real_sim  spearman_ratio_CN  spearman_ratio_RT  spearman_ratio_GC  spearman_ratio_map  R2_all  pR2_cn  pR2_lmap  pR2_rt  pR2_gc  beta_cn  beta_lmap  beta_rt  resid_sd
+    HeLa_CPD_1h_XR   ron (current)              0.354              0.490              0.686              0.379              -0.227   0.363   0.139     0.085   0.250   0.006    1.954      2.043    0.027     0.711
+    HeLa_CPD_1h_XR input (current)              0.785              0.065              0.892              0.470              -0.350   0.441   0.000     0.047   0.395   0.008    0.019      0.904    0.023     0.433
+    HeLa_CPD_1h_XR      ron masked             -0.222              0.478              0.744              0.472              -0.329   0.384   0.147     0.045   0.260   0.004    2.005      1.435    0.027     0.706
+    HeLa_CPD_1h_XR    input masked              0.772             -0.011              0.811              0.380              -0.164   0.562   0.005     0.162   0.508   0.009   -0.163      1.356    0.022     0.327
+HeLa_64PP_30min_XR   ron (current)              0.404              0.682              0.267              0.211               0.050   0.243   0.166     0.098   0.042   0.000    2.051      2.092    0.009     0.673
+HeLa_64PP_30min_XR input (current)              0.961              0.102              0.390              0.207               0.210   0.096   0.001     0.071   0.042   0.001    0.093      1.014    0.005     0.389
+HeLa_64PP_30min_XR      ron masked             -0.028              0.641              0.426              0.490              -0.142   0.259   0.170     0.063   0.041   0.020    2.071      1.632    0.009     0.670
+HeLa_64PP_30min_XR    input masked              0.901             -0.070              0.150              0.088               0.478   0.245   0.003     0.228   0.053   0.003   -0.102      1.438    0.004     0.281
+            sample            mode  spearman_real_sim  spearman_ratio_CN  spearman_ratio_RT  spearman_ratio_GC  spearman_ratio_map  R2_all  pR2_cn  pR2_lmap  pR2_rt  pR2_gc  beta_cn  beta_lmap  beta_rt  resid_sd
+    HeLa_CPD_1h_XR   ron (current)              0.230              0.396              0.680              0.324              -0.079   0.143   0.034     0.029   0.107   0.009    1.750      2.204    0.028     1.434
+    HeLa_CPD_1h_XR input (current)              0.701              0.036              0.778              0.321              -0.120   0.192   0.000     0.031   0.178   0.011    0.003      1.459    0.024     0.919
+    HeLa_CPD_1h_XR      ron masked             -0.072              0.391              0.722              0.396              -0.173   0.151   0.037     0.016   0.110   0.007    1.801      1.645    0.028     1.432
+    HeLa_CPD_1h_XR    input masked              0.644             -0.015              0.685              0.251               0.054   0.309   0.001     0.115   0.268   0.011   -0.148      2.190    0.023     0.684
+HeLa_64PP_30min_XR   ron (current)              0.409              0.639              0.283              0.239               0.161   0.071   0.038     0.031   0.014   0.004    1.828      2.249    0.010     1.423
+HeLa_64PP_30min_XR input (current)              0.930              0.062              0.328              0.179               0.363   0.044   0.000     0.036   0.013   0.004    0.059      1.556    0.006     0.907
+HeLa_64PP_30min_XR      ron masked              0.096              0.583              0.405              0.502              -0.007   0.072   0.039     0.022   0.013   0.004    1.843      1.882    0.009     1.421
+HeLa_64PP_30min_XR    input masked              0.810             -0.058              0.105              0.074               0.563   0.143   0.001     0.137   0.021   0.001   -0.103      2.257    0.005     0.636

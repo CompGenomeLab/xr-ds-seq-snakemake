@@ -1,0 +1,110 @@
+genes: 9598
+***** WARNING: File /cta/users/cazgari/pipelines/xr-ds-seq-snakemake/results/XR/HeLa_CPD_1h_XR/HeLa_CPD_1h_XR_hg38_sorted_chr.bed has inconsistent naming convention for record:
+GL000008.2	40	67	SRR17957010.20226	32	-
+
+***** WARNING: File /cta/users/cazgari/pipelines/xr-ds-seq-snakemake/results/XR/HeLa_CPD_1h_XR/HeLa_CPD_1h_XR_hg38_sorted_chr.bed has inconsistent naming convention for record:
+GL000008.2	40	67	SRR17957010.20226	32	-
+
+***** WARNING: File /cta/users/cazgari/pipelines/xr-ds-seq-snakemake/results/XR/HeLa_CPD_1h_XR/HeLa_CPD_1h_XR_hg38_sorted_chr.bed has inconsistent naming convention for record:
+GL000008.2	40	67	SRR17957010.20226	32	-
+
+***** WARNING: File /cta/users/cazgari/pipelines/xr-ds-seq-snakemake/results/XR/HeLa_CPD_1h_XR/HeLa_CPD_1h_XR_hg38_sorted_chr.bed has inconsistent naming convention for record:
+GL000008.2	40	67	SRR17957010.20226	32	-
+
+***** WARNING: File /cta/users/cazgari/pipelines/xr-ds-seq-snakemake/results/XR/HeLa_CPD_1h_XR/HeLa_CPD_1h_XR_hg38_XR_sim.bed has inconsistent naming convention for record:
+MU273365.1	441	469	chr7:4002491-4002519(-)	1	+
+
+***** WARNING: File /cta/users/cazgari/pipelines/xr-ds-seq-snakemake/results/XR/HeLa_CPD_1h_XR/HeLa_CPD_1h_XR_hg38_XR_sim.bed has inconsistent naming convention for record:
+MU273365.1	441	469	chr7:4002491-4002519(-)	1	+
+
+***** WARNING: File /cta/users/cazgari/pipelines/xr-ds-seq-snakemake/results/XR/HeLa_CPD_1h_XR/HeLa_CPD_1h_XR_hg38_XR_sim.bed has inconsistent naming convention for record:
+MU273365.1	441	469	chr7:4002491-4002519(-)	1	+
+
+***** WARNING: File /cta/users/cazgari/pipelines/xr-ds-seq-snakemake/results/XR/HeLa_CPD_1h_XR/HeLa_CPD_1h_XR_hg38_XR_sim.bed has inconsistent naming convention for record:
+MU273365.1	441	469	chr7:4002491-4002519(-)	1	+
+
+***** WARNING: File /cta/users/cazgari/pipelines/xr-ds-seq-snakemake/results/XR/HeLa_CPD_1h_XR/HeLa_CPD_1h_XR_hg38_XR_sim_noinput.bed has inconsistent naming convention for record:
+chr6	153515474	153515501	.	0	+
+
+***** WARNING: File /cta/users/cazgari/pipelines/xr-ds-seq-snakemake/results/XR/HeLa_CPD_1h_XR/HeLa_CPD_1h_XR_hg38_XR_sim_noinput.bed has inconsistent naming convention for record:
+chr6	153515474	153515501	.	0	+
+
+***** WARNING: File /cta/users/cazgari/pipelines/xr-ds-seq-snakemake/results/XR/HeLa_CPD_1h_XR/HeLa_CPD_1h_XR_hg38_XR_sim_noinput.bed has inconsistent naming convention for record:
+chr6	153515474	153515501	.	0	+
+
+***** WARNING: File /cta/users/cazgari/pipelines/xr-ds-seq-snakemake/results/XR/HeLa_CPD_1h_XR/HeLa_CPD_1h_XR_hg38_XR_sim_noinput.bed has inconsistent naming convention for record:
+chr6	153515474	153515501	.	0	+
+
+***** WARNING: File HeLa_CPD_1h_XR_sim_inputmask.bed has inconsistent naming convention for record:
+GL000008.2	353	376	chr10:17184575-17184598(+)	1	-
+
+***** WARNING: File HeLa_CPD_1h_XR_sim_inputmask.bed has inconsistent naming convention for record:
+GL000008.2	353	376	chr10:17184575-17184598(+)	1	-
+
+***** WARNING: File HeLa_CPD_1h_XR_sim_inputmask.bed has inconsistent naming convention for record:
+GL000008.2	353	376	chr10:17184575-17184598(+)	1	-
+
+***** WARNING: File HeLa_CPD_1h_XR_sim_inputmask.bed has inconsistent naming convention for record:
+GL000008.2	353	376	chr10:17184575-17184598(+)	1	-
+
+***** WARNING: File /cta/users/cazgari/pipelines/xr-ds-seq-snakemake/results/XR/HeLa_64PP_30min_XR/HeLa_64PP_30min_XR_hg38_sorted_chr.bed has inconsistent naming convention for record:
+GL000008.2	85	111	SRR17957013.59643335	32	-
+
+***** WARNING: File /cta/users/cazgari/pipelines/xr-ds-seq-snakemake/results/XR/HeLa_64PP_30min_XR/HeLa_64PP_30min_XR_hg38_sorted_chr.bed has inconsistent naming convention for record:
+GL000008.2	85	111	SRR17957013.59643335	32	-
+
+***** WARNING: File /cta/users/cazgari/pipelines/xr-ds-seq-snakemake/results/XR/HeLa_64PP_30min_XR/HeLa_64PP_30min_XR_hg38_sorted_chr.bed has inconsistent naming convention for record:
+GL000008.2	85	111	SRR17957013.59643335	32	-
+
+***** WARNING: File /cta/users/cazgari/pipelines/xr-ds-seq-snakemake/results/XR/HeLa_64PP_30min_XR/HeLa_64PP_30min_XR_hg38_sorted_chr.bed has inconsistent naming convention for record:
+GL000008.2	85	111	SRR17957013.59643335	32	-
+
+***** WARNING: File /cta/users/cazgari/pipelines/xr-ds-seq-snakemake/results/XR/HeLa_64PP_30min_XR/HeLa_64PP_30min_XR_hg38_XR_sim.bed has inconsistent naming convention for record:
+MU273365.1	1907	1932	chr19:13116901-13116926(-)	1	+
+
+***** WARNING: File /cta/users/cazgari/pipelines/xr-ds-seq-snakemake/results/XR/HeLa_64PP_30min_XR/HeLa_64PP_30min_XR_hg38_XR_sim.bed has inconsistent naming convention for record:
+MU273365.1	1907	1932	chr19:13116901-13116926(-)	1	+
+
+***** WARNING: File /cta/users/cazgari/pipelines/xr-ds-seq-snakemake/results/XR/HeLa_64PP_30min_XR/HeLa_64PP_30min_XR_hg38_XR_sim.bed has inconsistent naming convention for record:
+MU273365.1	1907	1932	chr19:13116901-13116926(-)	1	+
+
+***** WARNING: File /cta/users/cazgari/pipelines/xr-ds-seq-snakemake/results/XR/HeLa_64PP_30min_XR/HeLa_64PP_30min_XR_hg38_XR_sim.bed has inconsistent naming convention for record:
+MU273365.1	1907	1932	chr19:13116901-13116926(-)	1	+
+
+***** WARNING: File /cta/users/cazgari/pipelines/xr-ds-seq-snakemake/results/XR/HeLa_64PP_30min_XR/HeLa_64PP_30min_XR_hg38_XR_sim_noinput.bed has inconsistent naming convention for record:
+chr17	71777659	71777687	.	0	-
+
+***** WARNING: File /cta/users/cazgari/pipelines/xr-ds-seq-snakemake/results/XR/HeLa_64PP_30min_XR/HeLa_64PP_30min_XR_hg38_XR_sim_noinput.bed has inconsistent naming convention for record:
+chr17	71777659	71777687	.	0	-
+
+***** WARNING: File /cta/users/cazgari/pipelines/xr-ds-seq-snakemake/results/XR/HeLa_64PP_30min_XR/HeLa_64PP_30min_XR_hg38_XR_sim_noinput.bed has inconsistent naming convention for record:
+chr17	71777659	71777687	.	0	-
+
+***** WARNING: File /cta/users/cazgari/pipelines/xr-ds-seq-snakemake/results/XR/HeLa_64PP_30min_XR/HeLa_64PP_30min_XR_hg38_XR_sim_noinput.bed has inconsistent naming convention for record:
+chr17	71777659	71777687	.	0	-
+
+***** WARNING: File HeLa_64PP_30min_XR_sim_inputmask.bed has inconsistent naming convention for record:
+GL000008.2	171	199	chrX:34104815-34104843(+)	1	-
+
+***** WARNING: File HeLa_64PP_30min_XR_sim_inputmask.bed has inconsistent naming convention for record:
+GL000008.2	171	199	chrX:34104815-34104843(+)	1	-
+
+***** WARNING: File HeLa_64PP_30min_XR_sim_inputmask.bed has inconsistent naming convention for record:
+GL000008.2	171	199	chrX:34104815-34104843(+)	1	-
+
+***** WARNING: File HeLa_64PP_30min_XR_sim_inputmask.bed has inconsistent naming convention for record:
+GL000008.2	171	199	chrX:34104815-34104843(+)	1	-
+
+sample	track	TS	NTS	TS_over_NTS
+HeLa_CPD_1h_XR	real	5120575	3810473	1.3438
+HeLa_CPD_1h_XR	real_masked	5037104	3746818	1.3444
+HeLa_CPD_1h_XR	sim_input	3398282	3531922	0.9622
+HeLa_CPD_1h_XR	sim_ron	2983244	3111190	0.9589
+HeLa_CPD_1h_XR	sim_ronmask	3266840	3269466	0.9992
+HeLa_CPD_1h_XR	sim_inputmask	3362172	3512512	0.9572
+HeLa_64PP_30min_XR	real	3955572	3869273	1.0223
+HeLa_64PP_30min_XR	real_masked	3855545	3761973	1.0249
+HeLa_64PP_30min_XR	sim_input	3804212	3639103	1.0454
+HeLa_64PP_30min_XR	sim_ron	3321477	3193196	1.0402
+HeLa_64PP_30min_XR	sim_ronmask	3464131	3457322	1.0020
+HeLa_64PP_30min_XR	sim_inputmask	3682099	3559437	1.0345

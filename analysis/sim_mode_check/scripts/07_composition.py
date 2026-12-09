@@ -1,12 +1,13 @@
 """Composition fidelity: per-position mono/dinucleotide frequencies of 26-nt reads, sim vs its template.
 Reports total-variation distance summed over positions, and pyrimidine-dimer (TT,TC,CT,CC) freq at peak positions."""
 import itertools
+import os
 import sys
 from pathlib import Path
 import numpy as np
 import pandas as pd
 
-ROOT = Path("/cta/users/cazgari/pipelines/xr-ds-seq-snakemake")
+ROOT = Path(os.environ.get("ROOT", "/cta/users/cazgari/pipelines/xr-ds-seq-snakemake"))
 W = ROOT / "analysis/sim_mode_check/work"
 L, NMAX = 26, 3_000_000
 DIN = ["".join(p) for p in itertools.product("ACGT", repeat=2)]

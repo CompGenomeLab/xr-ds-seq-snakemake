@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Count read midpoints per bin (1 Mb, 100 kb) for every track. Output: counts/<label>.tsv (chrom bin1M bin100k n)
 set -euo pipefail
-ROOT=/cta/users/cazgari/pipelines/xr-ds-seq-snakemake
+ROOT=${ROOT:-/cta/users/cazgari/pipelines/xr-ds-seq-snakemake}
 W=$ROOT/analysis/sim_mode_check/work
 mkdir -p $W/counts; cd $W
 

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Sanity: TS/NTS on protein-coding genes per track. TS = read strand opposite to gene strand (XR-seq convention).
 set -euo pipefail
-ROOT=/cta/users/cazgari/pipelines/xr-ds-seq-snakemake
+ROOT=${ROOT:-/cta/users/cazgari/pipelines/xr-ds-seq-snakemake}
 A=$ROOT/analysis/sim_mode_check; W=$A/work; E=$A/env/bin
-GTF=/cta/users/cazgari/pipelines/g4/resources/ref_genomes/hg38_rnaseq_v35/gencode.v35.annotation.gtf
+GTF=${GTF:-/cta/users/cazgari/pipelines/g4/resources/ref_genomes/hg38_rnaseq_v35/gencode.v35.annotation.gtf}
 cd $W
 awk 'BEGIN{OFS="\t"} NR==FNR{k[$1]=1;next} ($1 in k) && $3=="gene" && /gene_type "protein_coding"/ && ($5-$4>=25000) && ($5-$4<=300000){
   match($0,/gene_name "[^"]+"/); g=substr($0,RSTART+11,RLENGTH-12); print $1,$4-1,$5,g,0,$7}' chroms.txt $GTF \

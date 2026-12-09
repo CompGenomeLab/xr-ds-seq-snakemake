@@ -5,18 +5,19 @@ Outputs (analysis/sim_mode_check/):
   report/mode_stats_<B>.tsv       per sample x mode: spearman, R2, partial R2 per covariate, slopes
   figs/*.png
 """
+import os
 import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
-from scipy.stats import spearmanr
+from scipy.stats import pearsonr, spearmanr
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-A = Path("/cta/users/cazgari/pipelines/xr-ds-seq-snakemake/analysis/sim_mode_check")
+A = Path(os.environ.get("ROOT", "/cta/users/cazgari/pipelines/xr-ds-seq-snakemake")) / "analysis/sim_mode_check"
 W, REP, FIG = A / "work", A / "report", A / "figs"
 REP.mkdir(exist_ok=True); FIG.mkdir(exist_ok=True)
 SAMPLES = ["HeLa_CPD_1h_XR", "HeLa_64PP_30min_XR"]
@@ -83,8 +84,14 @@ def run(B):
         d[f"y_{lab}"] = np.log2(dens.clip(lower=1e-3))
         rho_cn = spearmanr(d[f"y_{lab}"], d.cn).correlation
         rho_rt = spearmanr(d[f"y_{lab}"], d.rt).correlation
+        # Pearson is pulled down by a few near-empty bins (log2 density < -3); report with and without them
+        ok = d[f"y_{lab}"] >= -3
+        r_cn = pearsonr(d[f"y_{lab}"], d.cn)[0]
+        r_cn_trim = pearsonr(d.loc[ok, f"y_{lab}"], d.loc[ok, "cn"])[0]
         f = fit(d, f"y_{lab}")
-        rows.append({"track": lab, "spearman_vs_CN": rho_cn, "spearman_vs_RT": rho_rt, **f})
+        rows.append({"track": lab, "spearman_vs_CN": rho_cn, "spearman_vs_RT": rho_rt,
+                     "pearson_vs_CN": r_cn, "pearson_vs_CN_trim": r_cn_trim,
+                     "n_bins": len(d), "n_dropped_trim": int((~ok).sum()), **f})
     pd.DataFrame(rows).to_csv(REP / f"input_validity_{B}.tsv", sep="\t", index=False, float_format="%.4f")
 
     # --- Test 2: real/sim residual structure per mode

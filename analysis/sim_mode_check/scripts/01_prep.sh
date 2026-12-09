@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Build shared mappability mask, masked ron, masked input pool, and per-sample masked templates.
 set -euo pipefail
-ROOT=/cta/users/cazgari/pipelines/xr-ds-seq-snakemake
+ROOT=${ROOT:-/cta/users/cazgari/pipelines/xr-ds-seq-snakemake}
 A=$ROOT/analysis/sim_mode_check
 W=$A/work
 ENV=$A/env/bin
-PRE=$ROOT/.snakemake/conda/777adcea0271c13f3e2fa47a7d7d5c54_/bin
+PRE=${PRE:-$ROOT/.snakemake/conda/777adcea0271c13f3e2fa47a7d7d5c54_/bin}  # pipeline simulation env (boquila 0.6.1, bowtie2 2.5.4, samtools 1.22.1)
 GENOME=$ROOT/resources/ref_genomes/hg38/genome_hg38.fa
 INPUT_BED=$ROOT/results/input/SRR11147234/SRR11147234_hg38_pe.bed
 CHROMS="chr1 chr2 chr3 chr4 chr5 chr6 chr7 chr8 chr9 chr10 chr11 chr12 chr13 chr14 chr15 chr16 chr17 chr18 chr19 chr20 chr21 chr22 chrX"

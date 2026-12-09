@@ -1,0 +1,16 @@
+input_raw 123818903
+input_masked 156635953
+HeLa_CPD_1h_XR__real 23359636
+HeLa_CPD_1h_XR__real_masked 22982164
+HeLa_CPD_1h_XR__sim_input 23125941
+HeLa_CPD_1h_XR__sim_ron 21535490
+HeLa_CPD_1h_XR__sim_ronmask 22982164
+HeLa_CPD_1h_XR__sim_inputmask 22915704
+HeLa_CPD_1h_XR_sim_inputmask.bed inputmask MAPQ<20: 1440265 / 22982164 (6.27%)
+HeLa_64PP_30min_XR__real 24956565
+HeLa_64PP_30min_XR__real_masked 24342969
+HeLa_64PP_30min_XR__sim_input 24694957
+HeLa_64PP_30min_XR__sim_ron 23019769
+HeLa_64PP_30min_XR__sim_ronmask 24342968
+HeLa_64PP_30min_XR__sim_inputmask 24272346
+HeLa_64PP_30min_XR_sim_inputmask.bed inputmask MAPQ<20: 1493541 / 24342968 (6.14%)

@@ -1,0 +1,13 @@
+HeLa_CPD_1h_XR done
+HeLa_64PP_30min_XR done
+            sample           track     n26  TVD_mono_sum  TVD_di_sum  pyrdimer_at_peak_pos  peak_pos(1-based)
+    HeLa_CPD_1h_XR template_masked 3000000        0.0000      0.0000                0.7490                 20
+    HeLa_CPD_1h_XR      ron masked 3000000        0.5214      0.8089                0.6918                 20
+    HeLa_CPD_1h_XR    input masked 3000000        0.8269      1.1448                0.6848                 20
+    HeLa_CPD_1h_XR   ron (current) 3000000        0.8413      1.1710                0.6850                 20
+    HeLa_CPD_1h_XR input (current) 3000000        0.8080      1.1382                0.6882                 20
+HeLa_64PP_30min_XR template_masked 3000000        0.0000      0.0000                0.7382                 19
+HeLa_64PP_30min_XR      ron masked 3000000        0.4013      0.6541                0.6890                 19
+HeLa_64PP_30min_XR    input masked 3000000        0.4396      0.7106                0.6967                 19
+HeLa_64PP_30min_XR   ron (current) 3000000        0.4440      0.7354                0.6983                 19
+HeLa_64PP_30min_XR input (current) 3000000        0.4380      0.7252                0.6993                 19

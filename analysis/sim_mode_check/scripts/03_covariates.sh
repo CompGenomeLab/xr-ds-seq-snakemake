@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Per-bin covariates (hg38, chr1-22,X): mappable bp, GC, CN logR (ENCODE HAIB HeLa-S3 array), RT (ENCODE UW HeLa-S3 wave).
 set -euo pipefail
-A=/cta/users/cazgari/pipelines/xr-ds-seq-snakemake/analysis/sim_mode_check
+ROOT=${ROOT:-/cta/users/cazgari/pipelines/xr-ds-seq-snakemake}
+A=$ROOT/analysis/sim_mode_check
 W=$A/work; D=$A/downloads; E=$A/env/bin
-GENOME=/cta/users/cazgari/pipelines/xr-ds-seq-snakemake/resources/ref_genomes/hg38/genome_hg38.fa
+GENOME=$ROOT/resources/ref_genomes/hg38/genome_hg38.fa
 cd $W
 
 # hg19 tracks -> 10 kb pieces -> liftOver -> hg38

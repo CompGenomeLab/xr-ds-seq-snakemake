@@ -3,9 +3,9 @@
 # Masked simulation. Template = masked real reads. Same seed/kmer as pipeline.
 set -euo pipefail
 S=$1; MODE=$2
-ROOT=/cta/users/cazgari/pipelines/xr-ds-seq-snakemake
+ROOT=${ROOT:-/cta/users/cazgari/pipelines/xr-ds-seq-snakemake}
 W=$ROOT/analysis/sim_mode_check/work
-PRE=$ROOT/.snakemake/conda/777adcea0271c13f3e2fa47a7d7d5c54_/bin
+PRE=${PRE:-$ROOT/.snakemake/conda/777adcea0271c13f3e2fa47a7d7d5c54_/bin}  # pipeline simulation env (boquila 0.6.1, bowtie2 2.5.4, samtools 1.22.1)
 export PATH=$PRE:$PATH
 GENOME=$ROOT/resources/ref_genomes/hg38/genome_hg38.fa
 IDX=$ROOT/resources/ref_genomes/hg38/Bowtie2/genome_hg38
