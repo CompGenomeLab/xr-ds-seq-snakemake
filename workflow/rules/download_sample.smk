@@ -1,21 +1,20 @@
 
 rule sra_se:
     output:
-        "resources/samples/{samples}.fastq.gz", 
+        "resources/samples/{samples}.fastq.gz",
+    log:
+        "logs/rule/sra_se/{samples}.log",
+    benchmark:
+        "logs/rule/sra_se/{samples}.benchmark.txt"
+    wildcard_constraints:
+        samples="|".join([x for x in config["meta"].keys()]),
+    conda:
+        "../envs/sra.yaml"
+    threads: 6
     params:
         srr=lambda w: getSRR(w, config["meta"]),
         name="{samples}",
         outdir=lambda w, output: outDir(output[0]),
-    log:
-        "logs/rule/sra_se/{samples}.log",
-    benchmark:
-        "logs/rule/sra_se/{samples}.benchmark.txt",
-    wildcard_constraints:
-        samples='|'.join([x for x in config["meta"].keys()])
-    conda:
-        "../envs/sra.yaml"
-    threads:
-        6
     shell:
         """
         touch {params.outdir}/{params.name}.fastq
@@ -49,24 +48,24 @@ rule sra_se:
         >> {log} 2>&1
         """
 
+
 rule sra_pe:
     output:
-        read1="resources/samples/{samples}_1.fastq.gz", 
-        read2="resources/samples/{samples}_2.fastq.gz", 
+        read1="resources/samples/{samples}_1.fastq.gz",
+        read2="resources/samples/{samples}_2.fastq.gz",
+    log:
+        "logs/rule/sra_pe/{samples}.log",
+    benchmark:
+        "logs/rule/sra_pe/{samples}.benchmark.txt"
+    wildcard_constraints:
+        samples="|".join([x for x in config["meta"].keys()]),
+    conda:
+        "../envs/sra.yaml"
+    threads: 6
     params:
         srr=lambda w: getSRR(w, config["meta"]),
         name="{samples}",
         outdir=lambda w, output: outDir(output.read1),
-    log:
-        "logs/rule/sra_pe/{samples}.log",
-    benchmark:
-        "logs/rule/sra_pe/{samples}.benchmark.txt",
-    wildcard_constraints:
-        samples='|'.join([x for x in config["meta"].keys()])
-    conda:
-        "../envs/sra.yaml"
-    threads:
-        6
     shell:
         """
         touch {params.outdir}/{params.name}_1.fastq
@@ -106,22 +105,22 @@ rule sra_pe:
         >> {log} 2>&1
         """
 
+
 rule sra_se_input:
     output:
-        "resources/input/{samples}.fastq.gz", 
-    params:
-        name="{samples}",
-        outdir=lambda w, output: outDir(output[0]),
+        "resources/input/{samples}.fastq.gz",
     log:
         "logs/rule/sra_se_input/{samples}.log",
     benchmark:
-        "logs/rule/sra_se_input/{samples}.benchmark.txt",
+        "logs/rule/sra_se_input/{samples}.benchmark.txt"
     wildcard_constraints:
-        samples='|'.join(getPossibleInputNames(config["meta"]))
+        samples="|".join(getPossibleInputNames(config["meta"])),
     conda:
         "../envs/sra.yaml"
-    threads:
-        6
+    threads: 6
+    params:
+        name="{samples}",
+        outdir=lambda w, output: outDir(output[0]),
     shell:
         """
         touch {params.outdir}/{params.name}.fastq
@@ -155,23 +154,23 @@ rule sra_se_input:
         >> {log} 2>&1
         """
 
+
 rule sra_pe_input:
     output:
-        read1="resources/input/{samples}_1.fastq.gz", 
-        read2="resources/input/{samples}_2.fastq.gz", 
-    params:
-        name="{samples}",
-        outdir=lambda w, output: outDir(output.read1),
+        read1="resources/input/{samples}_1.fastq.gz",
+        read2="resources/input/{samples}_2.fastq.gz",
     log:
         "logs/rule/sra_pe_input/{samples}.log",
     benchmark:
-        "logs/rule/sra_pe_input/{samples}.benchmark.txt",
+        "logs/rule/sra_pe_input/{samples}.benchmark.txt"
     wildcard_constraints:
-        samples='|'.join(getPossibleInputNames(config["meta"]))
+        samples="|".join(getPossibleInputNames(config["meta"])),
     conda:
         "../envs/sra.yaml"
-    threads:
-        6
+    threads: 6
+    params:
+        name="{samples}",
+        outdir=lambda w, output: outDir(output.read1),
     shell:
         """
         touch {params.outdir}/{params.name}_1.fastq
@@ -208,17 +207,18 @@ rule sra_pe_input:
         >> {log} 2>&1
         """
 
+
 rule rename_raw:
     input:
-        r1="resources/samples/{samples}_R1.fastq.gz", 
+        r1="resources/samples/{samples}_R1.fastq.gz",
         r2="resources/samples/{samples}_R2.fastq.gz",
     output:
-        r1="resources/samples/{samples}_1.fastq.gz", 
+        r1="resources/samples/{samples}_1.fastq.gz",
         r2="resources/samples/{samples}_2.fastq.gz",
     log:
         "logs/rule/rename_raw/{samples}.log",
     benchmark:
-        "logs/rule/rename_raw/{samples}.benchmark.txt",
+        "logs/rule/rename_raw/{samples}.benchmark.txt"
     shell:
         """
         ln -f {input.r1} {output.r1}
@@ -226,17 +226,18 @@ rule rename_raw:
         ln -f {input.r2} {output.r2}
         """
 
+
 rule rename_raw_input:
     input:
-        r1="resources/input/{samples}_R1.fastq.gz", 
+        r1="resources/input/{samples}_R1.fastq.gz",
         r2="resources/input/{samples}_R2.fastq.gz",
     output:
-        r1="resources/input/{samples}_1.fastq.gz", 
+        r1="resources/input/{samples}_1.fastq.gz",
         r2="resources/input/{samples}_2.fastq.gz",
     log:
         "logs/rule/rename_raw_input/{samples}.log",
     benchmark:
-        "logs/rule/rename_raw_input/{samples}.benchmark.txt",
+        "logs/rule/rename_raw_input/{samples}.benchmark.txt"
     shell:
         """
         ln -f {input.r1} {output.r1}
