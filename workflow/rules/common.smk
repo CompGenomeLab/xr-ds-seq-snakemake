@@ -15,11 +15,12 @@ from snakemake.utils import validate
 # pipeline is used with the `module` directive, so it would no longer point
 # here.
 WORKFLOW_DIR = os.path.dirname(
-    workflow.current_basedir.get_path_or_uri(secret_free=False))
+    workflow.current_basedir.get_path_or_uri(secret_free=False)
+)
 SCRIPTS_DIR = os.path.join(WORKFLOW_DIR, "scripts")
 
-def scriptPath(name):
 
+def scriptPath(name):
     """
     Absolute path to one of the workflow's own scripts.
 
@@ -37,6 +38,7 @@ def scriptPath(name):
     # local scripts directory and the files have to come from the source cache.
     return workflow.source_path(f"../scripts/{name}")
 
+
 if not os.path.isdir(SCRIPTS_DIR):
     # The source cache only materialises the files it is asked for. The two
     # modules that the scripts import by name are requested here so that they
@@ -46,8 +48,8 @@ if not os.path.isdir(SCRIPTS_DIR):
 
 ################### Configuration ##############################################
 
-def setDefaults(config, defaults):
 
+def setDefaults(config, defaults):
     """
     Fills in the keys that config does not define, recursing into nested
     dictionaries.
@@ -58,6 +60,7 @@ def setDefaults(config, defaults):
             setDefaults(config[key], value)
         elif key not in config:
             config[key] = value
+
 
 # Snakemake skips `configfile:` statements when a workflow is used as a module,
 # because the importing workflow supplies the config itself. The method
@@ -107,8 +110,8 @@ PRODUCT_DINUC = {
     "NA": f"'{ALL_DINUCLEOTIDES}'",
 }
 
-def normalizeProduct(sample, product):
 
+def normalizeProduct(sample, product):
     """
     The single name of a damage type, from any of its accepted spellings.
     """
@@ -121,8 +124,8 @@ def normalizeProduct(sample, product):
         )
     return name
 
-def normalizeMeta(metadata):
 
+def normalizeMeta(metadata):
     """
     Rewrites the case-insensitive sample settings to one spelling, so the rest
     of the workflow can compare them directly: method in upper case, layouts
@@ -139,12 +142,13 @@ def normalizeMeta(metadata):
             sim_input = meta["simulation"]["input"]
             sim_input["layout"] = sim_input["layout"].lower()
 
+
 normalizeMeta(config["meta"])
 
 ################### Helper Functions ###########################################
 
-def outDir(path):
 
+def outDir(path):
     """
     Directory holding the given output file. Used instead of hardcoded
     "results/..." strings so that temporary files follow the outputs when an
@@ -153,8 +157,8 @@ def outDir(path):
 
     return os.path.dirname(str(path)) or "."
 
-def bowtie2Prefix(index):
 
+def bowtie2Prefix(index):
     """
     Strips the ".1.bt2" suffix off a bowtie2 index file to get the prefix that
     bowtie2 expects. Derived from the index path rather than hardcoded so that
@@ -163,8 +167,8 @@ def bowtie2Prefix(index):
 
     return str(index)[: -len(".1.bt2")]
 
-def mappabilityLink():
 
+def mappabilityLink():
     """
     Url of the mappability BED given under `genome`, or an empty string when
     mappability filtering is turned off.
@@ -172,8 +176,8 @@ def mappabilityLink():
 
     return config["genome"].get("mappability") or ""
 
-def mappabilityInput(wildcards):
 
+def mappabilityInput(wildcards):
     """
     The downloaded mappability BED as a rule input, or nothing when mappability
     filtering is turned off.
@@ -182,11 +186,13 @@ def mappabilityInput(wildcards):
     """
 
     if mappabilityLink():
-        return f"resources/ref_genomes/{wildcards.build}/mappability_{wildcards.build}.bed"
+        return (
+            f"resources/ref_genomes/{wildcards.build}/mappability_{wildcards.build}.bed"
+        )
     return []
 
-def getMethodParams(wildcards, metadata, parameter, XR, DS):
 
+def getMethodParams(wildcards, metadata, parameter, XR, DS):
     """
     Retrieves the given parameters from config_initial.yaml, unless the sample
     overrides them in its own `params` block, e.g.
@@ -214,13 +220,13 @@ def getMethodParams(wildcards, metadata, parameter, XR, DS):
 
     return XR[key] if method == "XR" else DS[key]
 
-def getPossibleInputNames(metadata):
 
+def getPossibleInputNames(metadata):
     """
-    Gets all the possible SRR ids for input files if there is one. 
+    Gets all the possible SRR ids for input files if there is one.
 
     Used rules: sra_se_input, sra_pe_input
-    """  
+    """
 
     input_list = []
     for sample in metadata.keys():
@@ -229,21 +235,23 @@ def getPossibleInputNames(metadata):
 
     return input_list
 
-def getSRR(wildcards, metadata):
 
+def getSRR(wildcards, metadata):
     """
-    Gets the SRR id if there is one. 
+    Gets the SRR id if there is one.
 
     Used rules: sra_se, sra_pe
     """
-    
+
     if "srr_id" in metadata[wildcards.samples]:
         return metadata[wildcards.samples]["srr_id"]
     else:
         return " "
 
-def input4rule(wildcards, metadata, rule, filtered=False, build=config["genome"]["build"]):
 
+def input4rule(
+    wildcards, metadata, rule_name, filtered=False, build=config["genome"]["build"]
+):
     """
     Retreives the input file/s for given rule.
 
@@ -251,13 +259,13 @@ def input4rule(wildcards, metadata, rule, filtered=False, build=config["genome"]
                 simulation_ds, simulation_xr
     """
 
-    if rule == "sort_filter":
+    if rule_name == "sort_filter":
 
         layout = metadata[wildcards.samples]["layout"].lower()
         lo = "se" if layout == "single" else "pe"
-        return "results/{method}/{samples}/{samples}_{build}" + f"_{lo}.bed"
+        return f"results/{{method}}/{{samples}}/{{samples}}_{{build}}_{lo}.bed"
 
-    elif rule == "bed2fasta_input":
+    elif rule_name == "bed2fasta_input":
 
         for sample, value in metadata.items():
             if "input" in value["simulation"]:
@@ -266,29 +274,33 @@ def input4rule(wildcards, metadata, rule, filtered=False, build=config["genome"]
                     break
 
         lo = "se" if layout == "single" else "pe"
-        return "results/input/{samples}/{samples}_{build}" + f"_{lo}.bed"
+        return f"results/input/{{samples}}/{{samples}}_{{build}}_{lo}.bed"
 
-    elif rule == "bam_correlation":
-
-        inputList = []
-        for sample in metadata.keys():
-            lo = "se" if metadata[sample]["layout"].lower() == "single" else "pe"
-            method = metadata[sample]["method"].upper()
-            inputList.append(f"results/{method}/{sample}/{sample}_cutadapt_{lo}_{build}_sorted.bam")
-
-        return inputList
-
-    elif rule == "bam_correlation_idx":
+    elif rule_name == "bam_correlation":
 
         inputList = []
         for sample in metadata.keys():
             lo = "se" if metadata[sample]["layout"].lower() == "single" else "pe"
             method = metadata[sample]["method"].upper()
-            inputList.append(f"results/{method}/{sample}/{sample}_cutadapt_{lo}_{build}_sorted.bam.bai")
+            inputList.append(
+                f"results/{method}/{sample}/{sample}_cutadapt_{lo}_{build}_sorted.bam"
+            )
 
         return inputList
 
-    elif rule == "nucleotide_table":
+    elif rule_name == "bam_correlation_idx":
+
+        inputList = []
+        for sample in metadata.keys():
+            lo = "se" if metadata[sample]["layout"].lower() == "single" else "pe"
+            method = metadata[sample]["method"].upper()
+            inputList.append(
+                f"results/{method}/{sample}/{sample}_cutadapt_{lo}_{build}_sorted.bam.bai"
+            )
+
+        return inputList
+
+    elif rule_name == "nucleotide_table":
 
         method = metadata[wildcards.samples]["method"].upper()
         if method == "XR":
@@ -296,9 +308,9 @@ def input4rule(wildcards, metadata, rule, filtered=False, build=config["genome"]
         elif method == "DS":
             ext = "_sorted_filt_10.fa" if filtered else "_sorted_10.fa"
 
-        return "results/{method}/{samples}/{samples}_{build}" + ext
+        return f"results/{{method}}/{{samples}}/{{samples}}_{{build}}{ext}"
 
-    elif rule == "simulation_xr" or rule == "simulation_ds":
+    elif rule_name == "simulation_xr" or rule_name == "simulation_ds":
 
         if "input" in metadata[wildcards.samples]["simulation"]:
             input_name = metadata[wildcards.samples]["simulation"]["input"]["name"]
@@ -306,10 +318,10 @@ def input4rule(wildcards, metadata, rule, filtered=False, build=config["genome"]
         else:
             return f"resources/ref_genomes/{build}/genome_{build}.ron"
 
-def getMotif(sample, product):
 
+def getMotif(sample, product):
     """
-    Filters reads with a motif based on the damage type of the damage-seq 
+    Filters reads with a motif based on the damage type of the damage-seq
     sample.
 
     Used rules: filtbyMotifs
@@ -317,8 +329,8 @@ def getMotif(sample, product):
 
     return PRODUCT_MOTIF[normalizeProduct(sample, product)]
 
+
 def getDinuc(sample, product):
-    
     """
     Selects the nucleotides to plot based on the damage type of the sample.
 
@@ -327,27 +339,27 @@ def getDinuc(sample, product):
 
     return PRODUCT_DINUC[normalizeProduct(sample, product)]
 
-def lineNum(file):
 
+def lineNum(file):
     """
     Calculates the line number of a given file.
     """
-    
+
     linenum = 0
     if os.path.exists(file):
         with open(file) as f:
             for line in f:
                 linenum += 1
 
-    warnMessage = (f"\n{file} file is empty!\n")
+    warnMessage = f"\n{file} file is empty!\n"
 
     if linenum == 0 and os.path.exists(file):
         warnings.warn(warnMessage)
 
     return linenum
 
-def mappedReads(*files):
 
+def mappedReads(*files):
     """
     Sums the line number of all given files. Used for calculated mapped reads
     of a sample.
@@ -361,8 +373,8 @@ def mappedReads(*files):
 
     return lineNumber
 
-def allInput(build, metadata):
 
+def allInput(build, metadata):
     """
     Returns the names of the output files to be produced when the pipeline ends.
 
@@ -373,11 +385,10 @@ def allInput(build, metadata):
     for sample in metadata.keys():
 
         method = metadata[sample]["method"].upper()
-        sdir = "results/processed_files" 
+        sdir = "results/processed_files"
         sprefix = f"{sample}_{build}_{method}"
         layout = metadata[sample]["layout"]
         simulation = metadata[sample]["simulation"]["enabled"]
-
 
         if layout.lower() == "single":
             inputList.append(f"{sdir}/{sample}_fastqc.html")
@@ -390,8 +401,8 @@ def allInput(build, metadata):
         inputList.append(f"{sdir}/{sprefix}_filt_nucleotideTable.pdf")
         inputList.append(f"{sdir}/{sprefix}_filt_dinucleotideTable.pdf")
         inputList.append(f"{sdir}/{sprefix}_length_distribution.pdf")
-        inputList.append(f"{sdir}/{sprefix}_plus.bed") 
-        inputList.append(f"{sdir}/{sprefix}_minus.bed") 
+        inputList.append(f"{sdir}/{sprefix}_plus.bed")
+        inputList.append(f"{sdir}/{sprefix}_minus.bed")
         inputList.append(f"{sdir}/{sprefix}_plus.bw")
         inputList.append(f"{sdir}/{sprefix}_minus.bw")
 
@@ -402,7 +413,7 @@ def allInput(build, metadata):
             inputList.append(f"{sdir}/{sprefix}_sim_minus.bed")
             inputList.append(f"{sdir}/{sprefix}_sim_plus.bw")
             inputList.append(f"{sdir}/{sprefix}_sim_minus.bw")
-    
+
     # if len(metadata.keys()) > 1:
 
     #     inputList.append(f"{sdir}/scatterplot_PearsonCorr_bigwigScores.pdf")
@@ -410,8 +421,8 @@ def allInput(build, metadata):
     #     inputList.append(f"{sdir}/heatmap_SpearmanCorr_readCounts.pdf")
     #     inputList.append(f"{sdir}/SpearmanCorr_readCounts.tab")
     #     inputList.append(f"{sdir}/PCA_readCounts.pdf")
-            
-    #print(inputList)
+
+    # print(inputList)
     return inputList
 
 ################################################################################

@@ -1,11 +1,11 @@
-$schema: "http://json-schema.org/draft-07/schema#"
+$schema: "https://json-schema.org/draft/2020-12/schema"
 description: >
   Configuration of the XR-seq and Damage-seq workflow. Checked after the
   defaults from config/config_initial.yaml are filled in. Values of method,
   layout and product are case-insensitive; product is checked against the
   accepted damage types in workflow/rules/common.smk.
 
-definitions:
+$defs:
 
   layout:
     type: string
@@ -49,7 +49,7 @@ definitions:
         pattern: "(?i)^(xr|ds)$"
         description: XR (XR-seq) or DS (Damage-seq).
       layout:
-        $ref: "#/definitions/layout"
+        $ref: "#/$defs/layout"
       product:
         type: string
         description: Damage type of the sample, e.g. CPD or (6-4)PP.
@@ -70,13 +70,13 @@ definitions:
                 minLength: 1
                 description: SRR id of the input, or the name of its fastq in resources/input/.
               layout:
-                $ref: "#/definitions/layout"
+                $ref: "#/$defs/layout"
             required: [name, layout]
             additionalProperties: false
         required: [enabled]
         additionalProperties: false
       params:
-        $ref: "#/definitions/method_params"
+        $ref: "#/$defs/method_params"
         description: Overrides of the method settings for this sample only.
     required: [method, layout, product]
     additionalProperties: false
@@ -90,7 +90,7 @@ properties:
     description: The samples, keyed by sample name.
     minProperties: 1
     additionalProperties:
-      $ref: "#/definitions/sample"
+      $ref: "#/$defs/sample"
 
   genome:
     type: object
@@ -113,10 +113,10 @@ properties:
     additionalProperties: false
 
   XR:
-    $ref: "#/definitions/method_params"
+    $ref: "#/$defs/method_params"
 
   DS:
-    $ref: "#/definitions/method_params"
+    $ref: "#/$defs/method_params"
 
   filter:
     type: string
