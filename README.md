@@ -60,9 +60,6 @@ recommended by Snakemake:
 - `logs/`: contains the log files of each step. 
     This folder will automatically appear when you run the workflow.
 
-- `report/`: contains the description files of figures,
-    which will be used in reports.
-
 - `resources/`: contains `samples/` where the raw XR-seq and Damage-seq data 
     are stored, `input/` where the input files are stored, 
     and `ref_genomes/` where the reference genome files are stored. 
@@ -74,10 +71,9 @@ recommended by Snakemake:
 
 - `workflow/`: contains `Snakefile`, the entry point of the workflow, 
     `envs/` where the environments are stored,
-    `rules/` where the Snakemake rules are stored, and 
-    `scripts/` where the scripts used inside the rules are stored. 
-    The `Snakefile` at the repository root only includes this one, so that 
-    `snakemake` can still be called from the root directory. 
+    `rules/` where the Snakemake rules are stored, 
+    `scripts/` where the scripts used inside the rules are stored, and 
+    `schemas/` where the schema used to validate the configuration is stored. 
 
 <br>
 
