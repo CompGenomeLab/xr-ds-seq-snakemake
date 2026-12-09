@@ -32,7 +32,9 @@ filter: "'^'"
 
 - `filter`: A regex that will be used to filter the aligned reads 
     (in BED format). If no filtering will be done, `"'^'"` regex can be used 
-    to grep all the lines. 
+    to grep all the lines. The same regex, together with the optional
+    `genome.mappability` file, is applied to the sample, input and simulated
+    reads, so all of them are filtered the same way.
 
 All the parameters below are used for both `DS` and `XR`:
 

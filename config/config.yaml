@@ -71,4 +71,5 @@ meta:
 genome:
   build: "hg38"
   link: "ftp://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_48/GRCh38.p14.genome.fa.gz"
+  mappability: "https://bismap.hoffmanlab.org/raw/hg38/k50.umap.bed.gz"
   

@@ -86,6 +86,28 @@ def bowtie2Prefix(index):
 
     return str(index)[: -len(".1.bt2")]
 
+def mappabilityLink():
+
+    """
+    Url of the mappability BED given under `genome`, or an empty string when
+    mappability filtering is turned off.
+    """
+
+    return config["genome"].get("mappability") or ""
+
+def mappabilityInput(wildcards):
+
+    """
+    The downloaded mappability BED as a rule input, or nothing when mappability
+    filtering is turned off.
+
+    Used rules: sort_filter, filter_input, filter_sim
+    """
+
+    if mappabilityLink():
+        return f"resources/ref_genomes/{wildcards.build}/mappability_{wildcards.build}.bed"
+    return []
+
 def getMethodParams(wildcards, metadata, parameter, XR, DS):
 
     """
