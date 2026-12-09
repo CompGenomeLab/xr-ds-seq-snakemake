@@ -9,16 +9,31 @@ import subprocess
 def getMethodParams(wildcards, metadata, parameter, XR, DS):
 
     """
-    Retrieves the given parameters from config_initial.yaml. 
+    Retrieves the given parameters from config_initial.yaml, unless the sample
+    overrides them in its own `params` block, e.g.
+
+        meta:
+          sample:
+            params:
+              adaptor_se: "-a TGGAATTCTCGGGTGCCAAGG"
+
+    Overrides apply to that sample only, so a library that needs different
+    trimming does not change the defaults used for every other sample.
 
     Used rules: cutadapt_se, cutadapt_pe, bam2bed_se, bam2bed_pe
     """
 
-    method = metadata[wildcards.samples]["method"].upper()
-    layout = metadata[wildcards.samples]["layout"].lower()
+    sample_meta = metadata[wildcards.samples]
+    method = sample_meta["method"].upper()
+    layout = sample_meta["layout"].lower()
     lo = "se" if layout == "single" else "pe"
+    key = f"{parameter.lower()}_{lo}"
 
-    return XR[f"{parameter.lower()}_{lo}"] if method == "XR" else DS[f"{parameter.lower()}_{lo}"]
+    overrides = sample_meta.get("params") or {}
+    if key in overrides:
+        return overrides[key]
+
+    return XR[key] if method == "XR" else DS[key]
 
 def getPossibleInputNames(metadata):
 

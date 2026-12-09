@@ -83,8 +83,19 @@ Both XR-seq and Damage-seq workflows run with the same configuration files,
 namely: `config_initial.yaml` and `config.yaml`. 
 In most of the cases, `config_initial.yaml` file shouldn't be modified 
 by the user since it contains the configuration settings that are common for 
-all XR-seq and Damage-seq experiments. A config example and description 
-of each parameter for "config.yaml" are given below:
+all XR-seq and Damage-seq experiments. Its values can be overridden at two
+levels instead of editing the file:
+
+- **All samples:** set the same key at the top level of `config.yaml`
+    (e.g. an `XR:` block with `cutadapt_se: "..."`). Values in `config.yaml`
+    take precedence; `config_initial.yaml` only fills in keys that are missing.
+- **One sample:** set the key in that sample's `params` block under `meta`
+    (see `params` below). This keeps a sample that needs different trimming
+    from changing how every other sample is processed, so all samples stay
+    reproducible from scratch.
+
+A config example and description of each parameter for "config.yaml" are
+given below:
 
 ```
 meta: 
@@ -194,6 +205,36 @@ genome:
             - `layout`: Whether the given input file is sequenced as 
                 paired-end or single-end. 
                 'Single' or 'Paired' (case-insensitive).
+
+    - `params` (optional): Overrides trimming and filtering settings of
+        `config_initial.yaml` for **this sample only**; every other sample
+        keeps the defaults. Use it when a library needs different settings,
+        e.g. XR-seq reads sequenced longer than usual whose adapter differs
+        beyond its first bases:
+
+        ```
+        HeLa_CPD_1h_XR:
+          srr_id: "SRR17957010"
+          method: "XR"
+          layout: "single"
+          product: "CPD"
+          params:
+            adaptor_se: "-a TGGAATTCTCGGGTGCCAAGG"
+        ```
+
+        Keys follow the names in `config_initial.yaml`, with the `_se` or
+        `_pe` suffix matching the sample's `layout`. Only these keys are read
+        per sample:
+
+        | key | rule | meaning |
+        |---|---|---|
+        | `adaptor_se` / `adaptor_pe` | `cutadapt_se` / `cutadapt_pe` | adapter sequence(s) passed to cutadapt |
+        | `cutadapt_se` / `cutadapt_pe` | `cutadapt_se` / `cutadapt_pe` | extra cutadapt options |
+        | `samtools_se` / `samtools_pe` | `bam2bed_se` / `bam2bed_pe` | samtools view filter (MAPQ, flags) |
+
+        A key that is not given falls back to the `XR` or `DS` block of
+        `config_initial.yaml`. Settings outside this table (e.g. `filter`)
+        cannot be set per sample.
 
 - `genome`: Contains 2 parameters, which are `build` and `link`.
 
