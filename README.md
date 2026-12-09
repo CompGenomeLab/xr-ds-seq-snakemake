@@ -7,6 +7,16 @@ steps up to an aligned BAM/BED are adjusted here. For general use
 (installation, configuration, the full XR-seq / Damage-seq workflow) see the
 README on `main`.
 
+## Version
+
+| | |
+|---|---|
+| Branched from | `main` at `028b10e` (2025-02-28), after v0.6.1, 4 commits before release **v0.9** |
+| Compatible with | v0.9-era configs (same `meta` / `genome` layout), with this branch's own `config_initial.yaml` |
+| Not included | the last v0.9 commits (RG headers in Bowtie2, 16 threads, env updates, config notebook), all of v1.0 (per-sample `params`, XR trimming default), and `simulation-mode` |
+
+Rebase onto `main` (v0.9) before merging anything back.
+
 ## Why
 
 XR-seq reads are short (about 20-30 nt) excised oligomers that carry the
