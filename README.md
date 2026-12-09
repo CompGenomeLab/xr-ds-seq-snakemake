@@ -4,20 +4,7 @@ This repository contains xr-seq and damage-seq workflows.
 
 ## Version
 
-`main` is release **v0.9** (branch `v0.9`, `5d31014`, 2025-07-24) plus
-maintenance commits that do not change results (`.gitignore`, SLURM profile).
-It is the latest version merged into `main`.
-
-| Branch | Based on | Purpose | Merged into `main` |
-|---|---|---|---|
-| `v0.9` | `main` | release | yes (latest) |
-| `v1.0` | `main` after v0.9 (`83a279b`) | next release: per-sample trimming/filter `params`, XR single-end reads kept only if adapter-trimmed and 13-35 nt | not yet |
-| `simulation-mode` | `main` = v0.9 (`9fb2ef4`) | input and genome simulations in the same run; HeLa mode comparison | no (task branch) |
-| `mapping` | `main` before v0.9 (`028b10e`, 2025-02-28) | recovering unmapped in-house XR-seq reads | no (task branch) |
-
-Task branches have their own README describing what they are for.
-
-<br>
+`main` is release v0.9 (branch `v0.9`, `5d31014`, 2025-07-24).
 
 <br>
 
