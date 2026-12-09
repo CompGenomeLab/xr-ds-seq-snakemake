@@ -6,6 +6,14 @@ those runs to decide which source to normalise with. It is not a general
 release of the pipeline. For general use (installation, configuration, every
 other parameter) see the README on `main`.
 
+## Version
+
+| | |
+|---|---|
+| Branched from | `main` at `9fb2ef4` = release **v0.9** + maintenance commits |
+| Compatible with | v0.9 configs. Every v0.9 config runs unchanged; `modes` is optional |
+| Not included | v1.0 changes (per-sample `params`, XR trimming default); see [Relation to other branches](#relation-to-other-branches) |
+
 ## Why
 
 XR-seq and Damage-seq signals are normalised by simulated reads produced with
