@@ -402,7 +402,7 @@ rule plot_bam_corr:
     benchmark:
         "logs/rule/plot_bam_corr/plot_bam_corr.benchmark.txt",
     conda:
-        "../envs/bam_correlation.yaml"
+        "../envs/deeptools.yaml"
     shell:  
         """
         (echo "`date -R`: Plotting correlation (scatter)..." &&

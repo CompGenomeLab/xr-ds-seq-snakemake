@@ -280,7 +280,7 @@ rule bed2fasta_xr_filtered:
     benchmark:
         "logs/rule/bed2fasta_xr_filtered/{samples}_{build}_{method}.benchmark.txt",
     conda:
-        "../envs/bedtools.yaml"
+        "../envs/preprocess.yaml"
     shell:
         """
         (echo "`date -R`: Converting {input.bed} to fasta format..." &&

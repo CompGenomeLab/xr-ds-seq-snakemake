@@ -67,7 +67,7 @@ rule bowtie2_se:
     benchmark:
         "logs/rule/bowtie2_se/{samples}_{build}_{method}.benchmark.txt",
     conda:
-        "../envs/align.yaml"
+        "../envs/preprocess.yaml"
     shell:  
         """
         (echo "`date -R`: Aligning fastq file..." &&
@@ -101,7 +101,7 @@ rule bowtie2_se_sensitive:
     benchmark:
         "logs/rule/bowtie2_se/{samples}_{build}_{method}_sensitive.benchmark.txt",
     conda:
-        "../envs/align.yaml"
+        "../envs/preprocess.yaml"
     shell:  
         """
         (echo "`date -R`: Aligning fastq file..." &&

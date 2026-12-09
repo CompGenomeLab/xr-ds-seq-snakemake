@@ -9,7 +9,7 @@ README on `main`.
 
 ## Version
 
-Branched from `main` at release v0.6.1 (`028b10e`, 2025-02-28).
+Branched from `main` at release v0.9 (`33143af`).
 
 ## Why
 
@@ -102,13 +102,8 @@ reads, nucleotide tables).
    snakemake --use-conda --profile config/slurm
    ```
 
-Configuration differences from `main`:
-
-- `config/config_initial.yaml`: the XR adapter has the index in a different
-  position (`...CCAGTCACNNNNNNATCTCG...`), and there is an extra
-  `cutadapt_alt` key.
-- Genome: GENCODE release 47.
-- SLURM profile: submits with `--qos`.
+`config/config.yaml` differs from `main`: it lists the in-house samples and
+uses GENCODE release 47.
 
 ## Caveats when reading the results
 
@@ -121,9 +116,8 @@ Configuration differences from `main`:
   only one alignment per read is kept, rescued reads can be counted twice.
 - Reads that differ from an overrepresented sequence by one base are kept;
   only exact matches are removed.
-- Some outputs are written to fixed paths, and `.ncbi/user-settings.mkfg` is
-  committed here. Both are local to this branch and should not be merged
-  as-is.
+- `combine_lane.sh` and `snakemake.sh` hardcode our cluster account,
+  partition and paths.
 
 ## Status
 

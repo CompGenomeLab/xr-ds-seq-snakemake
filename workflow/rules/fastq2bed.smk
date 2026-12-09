@@ -144,7 +144,7 @@ rule bowtie2_se_filtered:
     benchmark:
         "logs/rule/bowtie2_se_filtered/{samples}_{build}_{method}.benchmark.txt",
     conda:
-        "../envs/align.yaml"
+        "../envs/preprocess.yaml"
     shell:  
         """
         (echo "`date -R`: Aligning fastq file..." &&
@@ -179,7 +179,7 @@ rule bowtie2_se_T2C:
     benchmark:
         "logs/rule/bowtie2_se_T2C/{samples}_{build}_{method}.benchmark.txt",
     conda:
-        "../envs/align.yaml"
+        "../envs/preprocess.yaml"
     shell:  
         """
         (echo "`date -R`: Aligning fastq file..." &&
@@ -213,7 +213,7 @@ rule bowtie2_se_masked:
     benchmark:
         "logs/rule/bowtie2_se_masked/{samples}_{build}_{method}.benchmark.txt",
     conda:
-        "../envs/align.yaml"
+        "../envs/preprocess.yaml"
     shell:  
         """
         (echo "`date -R`: Aligning fastq file..." &&
@@ -387,7 +387,7 @@ rule sort_rmPG_se_filtered:
     benchmark:
         "logs/rule/sort_rmPG_se_filtered/{samples}_{method}_{build}.benchmark.txt",
     conda:
-        "../envs/bedtools.yaml"
+        "../envs/preprocess.yaml"
     shell:
         """
         (echo "`date -R`: Parsing the headers..." &&
@@ -562,7 +562,7 @@ rule bam2bed_se_filtered:
     benchmark:
         "logs/rule/bam2bed_se_filtered/{samples}_{build}_{method}.benchmark.txt",
     conda:
-        "../envs/bedtools.yaml"
+        "../envs/preprocess.yaml"
     shell:  
         """
         (echo "`date -R`: Sorting (coordinates) bam file..." &&
