@@ -277,7 +277,7 @@ genome:
 After adjusting the configuration file, you can run the workflow 
 from `xr-ds-seq-snakemake` directory.
 
-    snakemake --use-conda --cores <user_defined_cores> --keep-going --rerun-incomplete -pr 
+    snakemake --sdm conda --cores <user_defined_cores> --keep-going --rerun-incomplete -pr 
 
 
 | Note: To run the workflow on [Slurm Workload Manager](https://slurm.schedmd.com/srun.html) as set of jobs, `--profile` flag must be provided instead of `--cores`: |  
