@@ -333,3 +333,23 @@ out to share those directories.
 Rule `all` collects the outputs of every sample and is excluded above, since the
 importing workflow defines its own target rule. To depend on the same set of
 files, drop `exclude all` and use `rules.xr_ds_all.input`.
+
+<br>
+
+## Tests
+
+Tests are run with `pytest` from the repository root, in an environment with
+Snakemake and `pytest`:
+
+```
+pytest .tests/unit       # helper scripts, a few seconds
+pytest .tests/dryrun     # config validation and dry runs, a few minutes
+pytest .tests/integration
+```
+
+The integration test runs the whole workflow with conda environments on small
+NHF1 XR-seq, Damage-seq and input samples against a slice of hg38 chr21, then
+compares the text results with `.tests/integration/expected.tsv`. The first run
+builds the environments and takes about 15 minutes. GitHub Actions runs the
+unit and dry-run tests on every push, and the integration test on pull requests
+to `dev` and `main`.
