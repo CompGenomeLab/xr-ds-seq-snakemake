@@ -1,257 +1,122 @@
-# XR-seq and Damage-seq workflows
+# `simulation-mode` branch: input and genome simulations side by side
 
-This repository contains xr-seq and damage-seq workflows.  
+This branch exists for one task: **simulating XR-seq / Damage-seq reads with
+both simulation sources in the same run**, and keeping the analysis that used
+those runs to decide which source to normalise with. It is not a general
+release of the pipeline. For general use (installation, configuration, every
+other parameter) see the README on `main`.
 
-<br>
+## Why
 
-## Installation
+XR-seq and Damage-seq signals are normalised by simulated reads produced with
+[boquila](https://github.com/CompGenomeLab/boquila). Boquila can draw those
+reads from two sources:
 
-- This workflow is prepared using 
-    [Snakemake](https://snakemake.readthedocs.io/en/stable/) workflow management 
-    system and [conda](https://docs.conda.io/en/latest/)
+| Mode | Source | Models copy number and coverage of the cells? |
+|---|---|---|
+| `input` | an input DNA-seq library of the same cells | yes |
+| `genome` | the reference genome (`genome_<build>.ron`) | no |
 
-- To run the workflow, you should have conda installed for environment 
-    management. All the other packages including Snakemake and their 
-    dependencies can be obtained automatically through environments prepared 
-    for each step of the workflow. You can follow the installation steps from 
-    [the link](https://docs.conda.io/projects/conda/en/latest/user-guide/install/download.html).
+On `main` a sample gets exactly one of them: `input` if its config has a
+`simulation:input` block, `genome` otherwise. Comparing the two meant editing
+the config and rerunning, and both runs wrote the same `_sim` file names. This
+branch removes that limitation.
 
-- Initially, you should clone the repository and navigate into the directory: 
+## What this branch changes
 
-    ```
-    git clone https://github.com/CompGenomeLab/xr-ds-seq-snakemake.git
-        
-    cd xr-ds-seq-snakemake
-    ```
+Compared with `main`:
 
-- Next, you should create a conda environment with the defined packages:
+- **`simulation: modes`** per sample: `["input"]`, `["genome"]` or both.
+  Without `modes` the old behaviour is kept, so existing configs run
+  unchanged.
+- **Separate outputs per mode.** Genome-mode files carry `_noinput` after
+  `_sim`; input-mode files keep the plain `_sim` name:
 
-    ```
-    conda create -c conda-forge -c bioconda -n snakemake snakemake=9.8.0
+  | Mode | Example output |
+  |---|---|
+  | `input` | `results/processed_files/<sample>_hg38_XR_sim_plus.bw` |
+  | `genome` | `results/processed_files/<sample>_hg38_XR_sim_noinput_plus.bw` |
 
-    conda activate snakemake
-
-    pip install snakemake-executor-plugin-cluster-generic
-    ```
-| Note: This workflow was developed and tested with conda version 25.5.1. For reproducibility, we used the following channel order and strict channel priority. This is not mandatory, but documents the configuration used for this workflow. |  
-| --- |
-When you run `conda config --show`, you should see the order below:
-
-```yaml
-channel_priority: strict
-channels:
-  - conda-forge
-  - bioconda
-  - defaults
-```
-
-<br>
-
-## Directory Structure
-
-This workflow is prepared according to the 
-[structure](https://snakemake.readthedocs.io/en/stable/snakefiles/deployment.html) 
-recommended by Snakemake: 
-
-- `config/`: contains the configuration files.
-
-- `logs/`: contains the log files of each step. 
-    This folder will automatically appear when you run the workflow.
-
-- `report/`: contains the description files of figures,
-    which will be used in reports.
-
-- `resources/`: contains `samples/` where the raw XR-seq and Damage-seq data 
-    are stored, `input/` where the input files are stored, 
-    and `ref_genomes/` where the reference genome files are stored. 
-    Reference genome files can be automatically produced by the workflows, 
-    if they are properly defined in the config files.  
-
-- `results/`: contains the generated files and figures. 
-    This folder will automatically appear when you run the workflow.
-
-- `workflow/`: contains `envs/` where the environments are stored,
-    `rules/` where the Snakemake rules are stored, and 
-    `scripts/` where the scripts used inside the rules are stored. 
-
-<br>
-
-## Configuration file
-
-Before running the workflow, you should edit the configuration files. 
-Both XR-seq and Damage-seq workflows run with the same configuration files, 
-namely: `config_initial.yaml` and `config.yaml`. 
-In most of the cases, `config_initial.yaml` file shouldn't be modified 
-by the user since it contains the configuration settings that are common for 
-all XR-seq and Damage-seq experiments. A config example and description 
-of each parameter for "config.yaml" are given below:
-
-```
-meta: 
-  NHF1_CPD_1h_XR_rep1:
-    srr_id: "SRR3062593:SRR3062594:SRR3062595" 
-    method: "XR"
-    layout: "single"
-    product: "CPD"
-    simulation:
-      enabled: True
-      input: 
-        name: "SRR5461463"
-        layout: "paired"
-  NHF1_CPD_1h_XR_rep2:
-    srr_id: "SRR3062596:SRR3062597:SRR3062598" 
-    method: "XR"
-    layout: "single"
-    product: "CPD"
-    simulation:
-      enabled: True
-      input: 
-        name: "SRR5461463"
-        layout: "paired"
-  NHF1_CPD_1h_DS_rep1:
-    srr_id: "SRR5461433" 
-    method: "DS"
-    layout: "paired"
-    product: "CPD"
-    simulation:
-      enabled: True
-      input: 
-        name: "SRR5461463"
-        layout: "paired"
-  NHF1_CPD_1h_DS_rep2:
-    srr_id: "SRR5461434" 
-    method: "DS"
-    layout: "paired"
-    product: "CPD"
-    simulation:
-      enabled: True
-      input: 
-        name: "SRR5461463"
-        layout: "paired"
-
-genome:
-  build: "hg38"
-  link: "ftp://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_48/GRCh38.p14.genome.fa.gz"
-```
-
-- `meta`: contains the name of each sample w/o the extension.
-    Using the given sample name, the workflow will look for `{SAMPLE}.fastq.gz` 
-    as raw data. Therefore, the fastq file must be gzipped before running the 
-    workflow. If the layout of the given sample is paired-end, the workflow will 
-    look for `{SAMPLE}_R1.fastq.gz`, `{SAMPLE}_R2.fastq.gz` or 
-    `{SAMPLE}_1.fastq.gz`, `{SAMPLE}_2.fastq.gz` as raw data. Therefore, 
-    paired-end sample files must contain `_R1/2` or `_1/2` suffixes and the 
-    suffixes should not be given to the sample names under `meta`. The 
-    description of parameters under each sample name are below: 
-
-    - `srr_id`: The SRR code of the sample. 
-
-        - Each downloaded raw data with the SRR codes will be named as the 
-            corresponding sample name in the `sample` parameter.  
-
-        - If a sample have multiple SRR codes, then the code should be provided 
-            in the given format: `SRRXXXXXXX:SRRXXXXXXX:SRRXXXXXXX` 
-
-        - If the fastq file is already provided in the `resources/samples/` 
-            directory, workflow will directly use that file. In such a case,
-            you don't have to provide this parameter.
-
-    - `method`: Whether the given sample is subjected to 
-        XR-seq or Damage-seq experiments. 
-        'XR' or 'DS' (case-insensitive).
-
-    - `layout`: Whether the given sample is sequenced as 
-        paired-end or single-end. 
-        'Single' or 'Paired' (case-insensitive).
-
-    - `product`: Damage type of each sample. Currently damages below are 
-        available can be provided as (case-insensitive):
-
-        - (6-4)PP: `64`, `64pp`, `(6-4)pp`, `6-4pp`;
-        - CPD: `CPD`;
-        - Cisplatin: `cisplatin`;
-        - Oxaliplatin: `oxaliplatin`. 
-
-    - `simulation`: 
-    
-        - `enabled`: True if you want to generate simulated reads of 
-        your sample via [boquila](https://github.com/CompGenomeLab/boquila). 
-        If not, False should be provided.
-
-        - `modes`: Which simulations to run, as a list. One or both of:
-
-            - `"input"`: simulate reads from the input file given in `input`.
-                Outputs are named `..._sim_*` (e.g. `..._XR_sim_plus.bw`).
-            - `"genome"`: simulate reads from the reference genome, no input
-                file needed. Outputs carry a `_noinput` suffix after `_sim`
-                (e.g. `..._XR_sim_noinput_plus.bw`).
-
-            Example: `modes: ["input", "genome"]` runs both. If `modes` is
-            omitted, it is `["input"]` when an `input` block is given and
-            `["genome"]` otherwise. Listing `"input"` without an `input` block
-            stops the workflow with an error.
-
-        - `input`: Required only when `modes` contains `"input"`.
-                Contains `name` and `layout` parameters:
-        
-            - `name`: Simulation can be either done using the reference genome 
-                or with a provided input file. If an input file
-                will be used, it's SRR code should be given. 
-                If the srr file of the input is already provided in the 
-                `resources/input/` directory in gzipped fastq format, 
-                workflow will directly use that file. Even in that case,
-                this parameter should be used as it will be used to set the name
-                of the input file.
-
-            - `layout`: Whether the given input file is sequenced as 
-                paired-end or single-end. 
-                'Single' or 'Paired' (case-insensitive).
-
-- `genome`: Contains 2 parameters, which are `build` and `link`.
-
-    - `build`: The name of the reference genome that the workflow will use.
-        Any name desired by the user can be used.
-
-    - `link`: The url of the reference fasta file to be retrieved. The file 
-        should be gzipped.
-
-    - If the genome file is already downloaded, `link` parameter can be set as 
-        an empty string. The genome file should be stored in 
-        `resources/ref_genomes/{build}/` named as `genome_{build}.fa` 
-        where `{build}` should be the string given in `build` parameter.
-
-    - In addition, if bowtie2 indexing is completed as well, it can be stored in
-        `resources/ref_genomes/{build}/Bowtie2/`, with files having 
-        `genome_{build}` prefix. However, since snakemake re-runs a rule if an 
-        input file is modified, one should check the modification date of the
-        index files - date must be older than that of genome file - to prevent
-        overwriting the already prepared index files.   
-
-<br>
+  This is done with a `{sim}` wildcard (`""` or `"_noinput"`) on every
+  simulation rule: `simulation_xr`, `simulation_ds`, `nucleotide_table_*_sim`,
+  `plot_nuc_sim`, `sep_strands_sim`, `genomecov_sim`, `bedGraphToBigWig_sim`.
+  Logs and benchmarks are split the same way.
+- **Safe parallel runs.** `workflow/scripts/simulation.sh` writes its
+  temporary FASTA per mode (`*_input.fa` / `*_genome.fa`). Both modes read the
+  same BED, and previously both wrote `<bed>.fa`, so running them at the same
+  time corrupted each other's input.
+- **Config check at startup.** An unknown mode, an empty list, or `"input"`
+  without a `simulation:input` block stops the workflow with an error naming
+  the sample.
+- **`analysis/sim_mode_check/`**: the archived comparison of the two modes on
+  HeLa XR-seq (below).
 
 ## Usage
 
-After adjusting the configuration file, you can run the workflow 
-from `xr-ds-seq-snakemake` directory.
-
-    snakemake --use-conda --cores <user_defined_cores> --keep-going --rerun-incomplete -pr 
-
-
-| Note: To run the workflow on [Slurm Workload Manager](https://slurm.schedmd.com/srun.html) as set of jobs, `--profile` flag must be provided instead of `--cores`: |  
-| --- |
-    snakemake --profile config/slurm
-
-An example of Slurm configuration file can be found in `config/slurm/config.yaml`.
-
-`--profile` flag can be used to run the pipeline without [Slurm Workload Manager](https://slurm.schedmd.com/srun.html). For this purpose, we have also provided a configuration file at `config/run/config.yaml`, which can be used as follows:
-    
-    snakemake --profile config/run
-
-<br>
-
-To generate detailed HTML report files, 
-the code below should be run after workflow:
-
+```yaml
+meta:
+  HeLa_CPD_1h_XR:
+    srr_id: "SRR17957010"
+    method: "XR"
+    layout: "single"
+    product: "CPD"
+    simulation:
+      enabled: True
+      modes: ["input", "genome"]     # both; or ["input"] / ["genome"]
+      input:                         # required only when modes has "input"
+        name: "SRR11147234"
+        layout: "paired"
 ```
-snakemake --report report.zip
+
+| `modes` given? | `input` block? | Simulations run |
+|---|---|---|
+| no | yes | `input` (as on `main`) |
+| no | no | `genome` (as on `main`) |
+| `["input", "genome"]` | yes | both |
+| `["genome"]` | either | `genome` |
+| `["input"]` | no | error |
+
+Run the workflow as on `main`:
+
+```bash
+snakemake --use-conda --cores <n> --keep-going --rerun-incomplete -pr
+# or on SLURM
+snakemake --profile config/slurm
 ```
+
+`config/config.yaml` on this branch is the NHF1 example from `main`, with
+`NHF1_CPD_1h_XR_rep1` set to run both modes.
+
+## The analysis: which mode to use for HeLa XR-seq
+
+`analysis/sim_mode_check/README.md` is the full report. In short:
+
+- **Question.** The only HeLa input available (SRR11147234) is from a
+  different study. Is it a good enough copy-number proxy for the HeLa XR-seq
+  samples (SRR17957010 CPD, SRR17957013 (6-4)PP), or is genome mode better?
+- **Answer: input mode.**
+  - The input follows HeLa-S3 copy number (Spearman 0.75 at 1 Mb).
+  - It removes copy number from the real/sim ratio (partial R² ≈ 0, against
+    0.14-0.17 with genome mode).
+  - It agrees with the real reads far better (Spearman 0.79 / 0.96 against
+    0.35 / 0.40).
+- Restricting both modes to uniquely mappable sequence does not help with
+  boquila 0.6.1, because of how boquila samples. Masked simulations are not
+  recommended.
+
+The report has the data, methods, tables, figures, caveats, and the scripts
+to reproduce it.
+
+## Relation to other branches
+
+- **Based on `main`**, not on `v1.0`. It therefore does **not** have:
+  - the per-sample `params` override (e.g. a different adapter for one
+    sample);
+  - the XR single-end trimming default `--discard-untrimmed -m 13 -M 35`.
+
+  Both are on `v1.0`, and the HeLa pipeline run used in the analysis had
+  them. To rerun those HeLa samples from scratch with this branch, merge
+  `v1.0` first. Both branches edit `workflow/rules/common.smk`, so expect a
+  small conflict there.
+- The `analysis/` folder is meant to stay on this branch. If the mode feature
+  is merged into `main`, merge the `workflow/` changes only.
