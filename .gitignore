@@ -30,3 +30,7 @@ report*
 .ncbi/
 
 .tests/unit/bed2fasta_xr/data/resources/ref_genomes/hg38/genome_hg38.fa
+combine_lane.sh
+snakemake.sh
+
+g4_config/
