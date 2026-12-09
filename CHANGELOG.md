@@ -8,7 +8,9 @@ described only by their tags.
 
 ## [Unreleased]
 
-Changes since v0.9, to be released as v1.0.
+## [1.0] - 2026-12-09
+
+Changes since v0.9.
 
 ### Added
 
@@ -80,4 +82,5 @@ Changes since v0.9, to be released as v1.0.
   search notebooks, `report/`, and the old generated rule tests.
 - `workflow/envs/user-settings.mkfg`; sra-tools needs no configuration file.
 
-[Unreleased]: https://github.com/CompGenomeLab/xr-ds-seq-snakemake/compare/v0.9...dev
+[Unreleased]: https://github.com/CompGenomeLab/xr-ds-seq-snakemake/compare/v1.0...dev
+[1.0]: https://github.com/CompGenomeLab/xr-ds-seq-snakemake/compare/v0.9...v1.0
