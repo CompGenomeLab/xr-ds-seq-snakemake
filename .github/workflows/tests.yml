@@ -22,12 +22,13 @@ jobs:
     name: format, lint, unit and dry-run tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: conda-incubator/setup-miniconda@v3
+      - uses: actions/checkout@v7
+      - uses: conda-incubator/setup-miniconda@v4
         with:
           miniforge-version: latest
           channels: conda-forge,bioconda
           channel-priority: strict
+          conda-remove-defaults: "true"
           activate-environment: test
           python-version: "3.12"
       - name: Install Snakemake and test tools
@@ -55,18 +56,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
-      - uses: conda-incubator/setup-miniconda@v3
+      - uses: actions/checkout@v7
+      - uses: conda-incubator/setup-miniconda@v4
         with:
           miniforge-version: latest
           channels: conda-forge,bioconda
           channel-priority: strict
+          conda-remove-defaults: "true"
           activate-environment: test
           python-version: "3.12"
       - name: Install Snakemake
         run: conda install -y "snakemake>=9" pytest
       - name: Cache workflow conda environments
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/xrds-conda
           key: conda-envs-${{ runner.os }}-${{ hashFiles('workflow/envs/*.yaml') }}
