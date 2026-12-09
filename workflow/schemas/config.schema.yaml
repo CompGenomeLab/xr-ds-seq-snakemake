@@ -1,0 +1,127 @@
+$schema: "http://json-schema.org/draft-07/schema#"
+description: >
+  Configuration of the XR-seq and Damage-seq workflow. Checked after the
+  defaults from config/config_initial.yaml are filled in. Values of method,
+  layout and product are case-insensitive; product is checked against the
+  accepted damage types in workflow/rules/common.smk.
+
+definitions:
+
+  layout:
+    type: string
+    pattern: "(?i)^(single|paired)$"
+    description: Sequencing layout, single or paired.
+
+  method_params:
+    type: object
+    description: Trimming and filtering settings of one method.
+    properties:
+      adaptor_se:
+        type: string
+        description: Adapter options of cutadapt for single-end samples (-a, -g...).
+      adaptor_pe:
+        type: string
+        description: Adapter options of cutadapt for paired-end samples (-a, -g, -A, -G...).
+      cutadapt_se:
+        type: string
+        description: Extra cutadapt options for single-end samples.
+      cutadapt_pe:
+        type: string
+        description: Extra cutadapt options for paired-end samples.
+      samtools_se:
+        type: string
+        description: samtools view filter (MAPQ, flags) for single-end samples.
+      samtools_pe:
+        type: string
+        description: samtools view filter (MAPQ, flags) for paired-end samples.
+    additionalProperties: false
+
+  sample:
+    type: object
+    properties:
+      srr_id:
+        type: string
+        description: >
+          SRR id of the sample; several ids are joined with ":". Not needed
+          when the fastq file is already in resources/samples/.
+      method:
+        type: string
+        pattern: "(?i)^(xr|ds)$"
+        description: XR (XR-seq) or DS (Damage-seq).
+      layout:
+        $ref: "#/definitions/layout"
+      product:
+        type: string
+        description: Damage type of the sample, e.g. CPD or (6-4)PP.
+      simulation:
+        type: object
+        properties:
+          enabled:
+            type: boolean
+            description: Whether simulated reads are generated with boquila.
+          input:
+            type: object
+            description: >
+              Input sample used for the simulation. Leave it out to simulate
+              from the reference genome.
+            properties:
+              name:
+                type: string
+                minLength: 1
+                description: SRR id of the input, or the name of its fastq in resources/input/.
+              layout:
+                $ref: "#/definitions/layout"
+            required: [name, layout]
+            additionalProperties: false
+        required: [enabled]
+        additionalProperties: false
+      params:
+        $ref: "#/definitions/method_params"
+        description: Overrides of the method settings for this sample only.
+    required: [method, layout, product]
+    additionalProperties: false
+
+type: object
+
+properties:
+
+  meta:
+    type: object
+    description: The samples, keyed by sample name.
+    minProperties: 1
+    additionalProperties:
+      $ref: "#/definitions/sample"
+
+  genome:
+    type: object
+    properties:
+      build:
+        type: string
+        minLength: 1
+        description: Name of the reference genome, used in file names.
+      link:
+        type: string
+        description: >
+          URL of the gzipped reference fasta. Empty when the genome is already
+          in resources/ref_genomes/{build}/.
+      mappability:
+        type: [string, "null"]
+        description: >
+          URL of a BED file of mappable regions. Leave it out or empty to turn
+          mappability filtering off.
+    required: [build, link]
+    additionalProperties: false
+
+  XR:
+    $ref: "#/definitions/method_params"
+
+  DS:
+    $ref: "#/definitions/method_params"
+
+  filter:
+    type: string
+    description: >
+      Regex, with its shell quotes, used to filter the aligned reads in BED
+      format. "'^'" keeps every read.
+
+required: [meta, genome, XR, DS, filter]

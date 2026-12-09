@@ -5,6 +5,8 @@ import os
 import subprocess
 import yaml
 
+from snakemake.utils import validate
+
 ################### Script Paths ###############################################
 
 # The workflow's own directories, resolved once from the location of this file.
@@ -63,6 +65,81 @@ def setDefaults(config, defaults):
 # importing workflow only has to provide "meta" and "genome".
 with open(workflow.source_path("../../config/config_initial.yaml")) as initial_config:
     setDefaults(config, yaml.safe_load(initial_config))
+
+validate(config, "../schemas/config.schema.yaml")
+
+################### Damage types ###############################################
+
+# Accepted spellings of each damage type (lowercase), mapped to one name.
+PRODUCT_ALIASES = {
+    "cpd": "CPD",
+    "64": "64PP",
+    "64pp": "64PP",
+    "(6-4)pp": "64PP",
+    "6-4pp": "64PP",
+    "64-pp": "64PP",
+    "cisplatin": "CISPLATIN",
+    "oxaliplatin": "OXALIPLATIN",
+    "bpdedg": "BPDEDG",
+    "na": "NA",
+}
+
+# Motif that Damage-seq reads must carry at the damage site, by damage type.
+PYRIMIDINE_DIMER = "'.{4}(c|t|C|T){2}.{4}'"
+GUANINE_DIMER = "'.{4}(g|G){2}.{4}'"
+PRODUCT_MOTIF = {
+    "CPD": PYRIMIDINE_DIMER,
+    "64PP": PYRIMIDINE_DIMER,
+    "CISPLATIN": GUANINE_DIMER,
+    "OXALIPLATIN": GUANINE_DIMER,
+    "BPDEDG": GUANINE_DIMER,
+    "NA": "'.{10}'",
+}
+
+# Dinucleotides shown in the dinucleotide plots, by damage type.
+ALL_DINUCLEOTIDES = ",".join(a + b for a in "ACGT" for b in "ACGT")
+PRODUCT_DINUC = {
+    "CPD": "'CC','CT','TC','TT'",
+    "64PP": "'CC','CT','TC','TT'",
+    "CISPLATIN": "'GG'",
+    "OXALIPLATIN": "'GG'",
+    "BPDEDG": "'GG'",
+    "NA": f"'{ALL_DINUCLEOTIDES}'",
+}
+
+def normalizeProduct(sample, product):
+
+    """
+    The single name of a damage type, from any of its accepted spellings.
+    """
+
+    name = PRODUCT_ALIASES.get(str(product).lower().strip())
+    if name is None:
+        raise ValueError(
+            f"Sample '{sample}' has unknown product '{product}'. Accepted "
+            f"values (case-insensitive): {', '.join(PRODUCT_ALIASES)}."
+        )
+    return name
+
+def normalizeMeta(metadata):
+
+    """
+    Rewrites the case-insensitive sample settings to one spelling, so the rest
+    of the workflow can compare them directly: method in upper case, layouts
+    in lower case and product as its single name. A sample without a
+    `simulation` block gets simulation turned off.
+    """
+
+    for sample, meta in metadata.items():
+        meta["method"] = meta["method"].upper()
+        meta["layout"] = meta["layout"].lower()
+        meta["product"] = normalizeProduct(sample, meta["product"])
+        meta.setdefault("simulation", {"enabled": False})
+        if "input" in meta["simulation"]:
+            sim_input = meta["simulation"]["input"]
+            sim_input["layout"] = sim_input["layout"].lower()
+
+normalizeMeta(config["meta"])
 
 ################### Helper Functions ###########################################
 
@@ -238,14 +315,7 @@ def getMotif(sample, product):
     Used rules: filtbyMotifs
     """
 
-    if product.lower().strip() in ["oxaliplatin", "cisplatin", "bpdedg"]: 
-        return "'.{4}(g|G){2}.{4}'"
-    
-    elif product.lower().strip() in ["64", "64pp", "(6-4)pp", "6-4pp", "64-pp", "cpd"]: 
-        return "'.{4}(c|t|C|T){2}.{4}'"
-
-    elif product.lower().strip() == "na":
-        return "'.{10}'"
+    return PRODUCT_MOTIF[normalizeProduct(sample, product)]
 
 def getDinuc(sample, product):
     
@@ -255,11 +325,7 @@ def getDinuc(sample, product):
     Used rules: plot_nuc, plot_nuc_sim
     """
 
-    if product.lower() in ["oxaliplatin", "cisplatin"]: 
-        return "'GG'"
-    
-    elif product.lower() in ["64", "64pp", "(6-4)pp", "6-4pp", "cpd"]: 
-        return "'CC','CT','TC','TT'"
+    return PRODUCT_DINUC[normalizeProduct(sample, product)]
 
 def lineNum(file):
 
