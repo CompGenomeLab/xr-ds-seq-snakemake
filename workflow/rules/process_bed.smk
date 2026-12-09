@@ -7,7 +7,6 @@ rule sort_filter:
         "results/{method}/{samples}/{samples}_{build}_sorted_chr.bed",
     params:
         filt=config["filter"],
-        mappability_link=mappabilityLink(),
         script=scriptPath("filter_bed.sh"),
     log:
         "logs/rule/sort_filter/{samples}_{build}_{method}.log",
@@ -243,7 +242,6 @@ rule filter_input:
         "results/input/{samples}/{samples}_{build}_filt.bed",
     params:
         filt=config["filter"],
-        mappability_link=mappabilityLink(),
         script=scriptPath("filter_bed.sh"),
     log:
         "logs/rule/filter_input/{samples}_{build}.log",

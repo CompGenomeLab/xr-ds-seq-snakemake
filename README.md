@@ -273,8 +273,7 @@ genome:
         is done on the BED files after alignment, together with the `filter`
         regex; alignment and the simulation `.ron` regions are not changed.
         Leave it out or set it to an empty string to turn mappability
-        filtering off. Changing the url or `filter` re-runs the filtering
-        steps and everything downstream of them.
+        filtering off.
 
 <br>
 

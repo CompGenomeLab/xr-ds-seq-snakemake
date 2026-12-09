@@ -68,7 +68,6 @@ rule filter_sim:
         "results/{method}/{samples}/{samples}_{build}_{method}_sim.bed",
     params:
         filt=config["filter"],
-        mappability_link=mappabilityLink(),
         script=scriptPath("filter_bed.sh"),
     log:
         "logs/rule/filter_sim/{samples}_{build}_{method}.log",
