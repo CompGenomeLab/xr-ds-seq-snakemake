@@ -180,15 +180,19 @@ genome:
         paired-end or single-end. 
         'Single' or 'Paired' (case-insensitive).
 
-    - `product`: Damage type of each sample. Currently damages below are 
-        available can be provided as (case-insensitive):
+    - `product`: Damage type of each sample. It sets the motif that 
+        Damage-seq reads are filtered by and the dinucleotides that are 
+        plotted. The damages below are available and can be provided as 
+        (case-insensitive):
 
-        - (6-4)PP: `64`, `64pp`, `(6-4)pp`, `6-4pp`;
+        - (6-4)PP: `64`, `64pp`, `(6-4)pp`, `6-4pp`, `64-pp`;
         - CPD: `CPD`;
         - Cisplatin: `cisplatin`;
-        - Oxaliplatin: `oxaliplatin`. 
+        - Oxaliplatin: `oxaliplatin`;
+        - BPDE-dG: `bpdedg`;
+        - No known damage motif: `NA` (reads are not filtered by motif). 
 
-    - `simulation`: 
+    - `simulation` (optional): Leaving it out turns simulation off.
     
         - `enabled`: True if you want to generate simulated reads of 
         your sample via [boquila](https://github.com/CompGenomeLab/boquila). 
@@ -256,10 +260,7 @@ genome:
 
     - In addition, if bowtie2 indexing is completed as well, it can be stored in
         `resources/ref_genomes/{build}/Bowtie2/`, with files having 
-        `genome_{build}` prefix. However, since snakemake re-runs a rule if an 
-        input file is modified, one should check the modification date of the
-        index files - date must be older than that of genome file - to prevent
-        overwriting the already prepared index files.   
+        `genome_{build}` prefix. 
 
     - `mappability`: The url of a BED file (gzipped or not) listing the
         mappable regions of the genome, e.g. Umap k50 for hg38:
