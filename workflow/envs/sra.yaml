@@ -1,3 +1,7 @@
 name: sra
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
 dependencies:
   - bioconda::sra-tools ==3.2.1

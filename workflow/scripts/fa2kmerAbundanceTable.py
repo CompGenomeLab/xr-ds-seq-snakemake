@@ -1,5 +1,12 @@
 #!/usr/bin/env python
 
+import os
+import sys
+
+# fasta.py sits next to this script; make it importable no matter which
+# directory the script is invoked from or copied to.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 import fasta
 import argparse
 

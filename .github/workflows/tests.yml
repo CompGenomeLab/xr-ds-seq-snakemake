@@ -1,0 +1,76 @@
+name: tests
+
+on:
+  push:
+    branches: ["**"]
+    paths-ignore: ["**.md", "LICENSE", "docs/**"]
+  pull_request:
+    branches: [dev, main]
+    paths-ignore: ["**.md", "LICENSE", "docs/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash -el {0}
+
+jobs:
+  fast:
+    name: format, lint, unit and dry-run tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: conda-incubator/setup-miniconda@v4
+        with:
+          miniforge-version: latest
+          channels: conda-forge,bioconda
+          channel-priority: strict
+          conda-remove-defaults: "true"
+          activate-environment: test
+          python-version: "3.12"
+      - name: Install Snakemake and test tools
+        run: conda install -y "snakemake>=9" pytest snakefmt bedtools
+      - name: Format
+        run: snakefmt --check workflow/
+      - name: Lint
+        run: snakemake -s workflow/Snakefile --lint
+      - name: Dockerfile matches the conda environments
+        run: |
+          snakemake -s workflow/Snakefile --containerize > /tmp/Dockerfile
+          diff <(sed 1d /tmp/Dockerfile) <(sed 1d Dockerfile) || {
+            echo "Dockerfile is out of date: regenerate it with snakemake --containerize (keep the pinned FROM line)"
+            exit 1
+          }
+      - name: Unit tests
+        run: pytest -rA .tests/unit/test_scripts.py
+      - name: Dry-run tests
+        run: pytest -rA .tests/dryrun
+
+  integration:
+    name: integration test
+    needs: fast
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: conda-incubator/setup-miniconda@v4
+        with:
+          miniforge-version: latest
+          channels: conda-forge,bioconda
+          channel-priority: strict
+          conda-remove-defaults: "true"
+          activate-environment: test
+          python-version: "3.12"
+      - name: Install Snakemake
+        run: conda install -y "snakemake>=9" pytest
+      - name: Cache workflow conda environments
+        uses: actions/cache@v6
+        with:
+          path: ~/xrds-conda
+          key: conda-envs-${{ runner.os }}-${{ hashFiles('workflow/envs/*.yaml') }}
+      - name: Integration test
+        run: XRDS_CONDA_PREFIX=$HOME/xrds-conda XRDS_TEST_CORES=4 pytest -rA .tests/integration

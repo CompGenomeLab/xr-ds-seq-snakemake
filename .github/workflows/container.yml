@@ -1,0 +1,43 @@
+name: container
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Image tag, e.g. v1.0 (must match containerized: in workflow/Snakefile)"
+        required: true
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/compgenomelab/xr-ds-seq-snakemake
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check that the Snakefile points at this tag
+        run: |
+          tag="${{ inputs.tag || github.ref_name }}"
+          grep -qx "containerized: \"docker://${IMAGE}:${tag}\"" workflow/Snakefile || {
+            echo "workflow/Snakefile must contain: containerized: \"docker://${IMAGE}:${tag}\""
+            exit 1
+          }
+          echo "TAG=${tag}" >> "$GITHUB_ENV"
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: ${{ env.IMAGE }}:${{ env.TAG }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}

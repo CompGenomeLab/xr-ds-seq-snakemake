@@ -1,3 +1,7 @@
 name: picard
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
 dependencies:
   - bioconda::picard =3.4.0

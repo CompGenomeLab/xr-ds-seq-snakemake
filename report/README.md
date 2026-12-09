@@ -1,1 +1,0 @@
-* This directory contains descriptions of report files.

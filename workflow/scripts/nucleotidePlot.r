@@ -115,6 +115,6 @@ p <- p + theme_light() +
     plot.subtitle = element_text(size = 16, face = "bold")
   )
 
-ggsave(argv$o, width = 10, height = 8)
+ggsave(argv$o, plot = p, width = 10, height = 8)
 
 log_info("Saved.")

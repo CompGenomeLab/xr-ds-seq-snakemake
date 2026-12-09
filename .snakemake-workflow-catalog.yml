@@ -1,0 +1,12 @@
+usage:
+  mandatory-flags:
+    desc: >-
+      Run with a software deployment method, so that every rule gets its own
+      conda environment: --sdm conda, or --sdm conda apptainer to use the
+      released container.
+    flags: --sdm conda
+  software-stack-deployment:
+    conda: true
+    apptainer: false
+    apptainer+conda: true
+  report: true

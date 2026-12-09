@@ -6,20 +6,21 @@ rule simulation_ds:
         bowtie2="resources/ref_genomes/{build}/Bowtie2/genome_{build}.1.bt2",
         inp_file=lambda w: input4rule(w, config["meta"], "simulation_ds"),
     output:
-        bed="results/{method}/{samples}/{samples}_{build}_DS_sim.bed",  
+        bed=temp("results/{method}/{samples}/{samples}_{build}_DS_sim_raw.bed"),
         fa="results/{method}/{samples}/{samples}_{build}_ds_sim.fa",
-    params:
-        ref_genome="resources/ref_genomes/{build}/Bowtie2/genome_{build}",
-    threads: 16
     log:
         "logs/rule/simulation_ds/{samples}_{build}_{method}.log",
     benchmark:
-        "logs/rule/simulation_ds/{samples}_{build}_{method}.benchmark.txt",
+        "logs/rule/simulation_ds/{samples}_{build}_{method}.benchmark.txt"
     conda:
         "../envs/preprocess.yaml"
+    threads: 16
+    params:
+        ref_genome=lambda w, input: bowtie2Prefix(input.bowtie2),
+        script=scriptPath("simulation.sh"),
     shell:
         """
-        workflow/scripts/simulation.sh \
+        bash {params.script} \
         {input.bed} \
         {input.genome} \
         {input.inp_file} \
@@ -29,27 +30,29 @@ rule simulation_ds:
         {log}
         """
 
+
 rule simulation_xr:
     input:
         bed=rules.sort_filter.output,
         genome=rules.genome_download.output,
-        bowtie2="resources/ref_genomes/{build}/Bowtie2/genome_{build}.1.bt2", 
+        bowtie2="resources/ref_genomes/{build}/Bowtie2/genome_{build}.1.bt2",
         inp_file=lambda w: input4rule(w, config["meta"], "simulation_xr"),
     output:
-        bed="results/{method}/{samples}/{samples}_{build}_XR_sim.bed",
+        bed=temp("results/{method}/{samples}/{samples}_{build}_XR_sim_raw.bed"),
         fa="results/{method}/{samples}/{samples}_{build}_xr_sim.fa",
-    params:
-        ref_genome="resources/ref_genomes/{build}/Bowtie2/genome_{build}",
-    threads: 16
     log:
         "logs/rule/simulation_xr/{samples}_{build}_{method}.log",
     benchmark:
-        "logs/rule/simulation_xr/{samples}_{build}_{method}.benchmark.txt",
+        "logs/rule/simulation_xr/{samples}_{build}_{method}.benchmark.txt"
     conda:
         "../envs/preprocess.yaml"
+    threads: 16
+    params:
+        ref_genome=lambda w, input: bowtie2Prefix(input.bowtie2),
+        script=scriptPath("simulation.sh"),
     shell:
         """
-        workflow/scripts/simulation.sh \
+        bash {params.script} \
         {input.bed} \
         {input.genome} \
         {input.inp_file} \
@@ -57,4 +60,28 @@ rule simulation_xr:
         {output.bed} \
         {output.fa} \
         {log}
+        """
+
+
+rule filter_sim:
+    input:
+        bed="results/{method}/{samples}/{samples}_{build}_{method}_sim_raw.bed",
+        mappability=mappabilityInput,
+    output:
+        "results/{method}/{samples}/{samples}_{build}_{method}_sim.bed",
+    log:
+        "logs/rule/filter_sim/{samples}_{build}_{method}.log",
+    benchmark:
+        "logs/rule/filter_sim/{samples}_{build}_{method}.benchmark.txt"
+    conda:
+        "../envs/preprocess.yaml"
+    params:
+        filt=config["filter"],
+        script=scriptPath("filter_bed.sh"),
+    shell:
+        """
+        (echo "`date -R`: Filtering simulated reads by chromosomes and mappability..." &&
+        bash {params.script} {input.bed} {output} {params.filt} "{input.mappability}" &&
+        echo "`date -R`: Success! Simulated reads are filtered." || 
+        {{ echo "`date -R`: Process failed..."; rm -f {output}; exit 1; }} ) > {log} 2>&1
         """

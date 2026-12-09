@@ -4,19 +4,25 @@ rule cutadapt_se:
         "resources/samples/{samples}.fastq.gz",
     output:
         fastq=temp("results/{method}/{samples}/{samples}_cutadapt.fastq.gz"),
-        qc=report("results/{method}/{samples}/{samples}_cutadapt.qc.txt", category="QC"),  
-    params:
-        adapters=lambda w: getMethodParams(w, config["meta"], "adaptor", 
-            config["XR"], config["DS"]),
-        extra=lambda w: getMethodParams(w, config["meta"], "cutadapt", 
-            config["XR"], config["DS"]),
-    threads: 16
+        qc=report(
+            "results/{method}/{samples}/{samples}_cutadapt.qc.txt",
+            caption="../report/cutadapt.rst",
+            category="QC",
+        ),
     log:
         "logs/rule/cutadapt_se/{samples}_{method}.log",
     benchmark:
-        "logs/rule/cutadapt_se/{samples}_{method}.benchmark.txt",
+        "logs/rule/cutadapt_se/{samples}_{method}.benchmark.txt"
     conda:
         "../envs/cutadapt.yaml"
+    threads: 16
+    params:
+        adapters=lambda w: getMethodParams(
+            w, config["meta"], "adaptor", config["XR"], config["DS"]
+        ),
+        extra=lambda w: getMethodParams(
+            w, config["meta"], "cutadapt", config["XR"], config["DS"]
+        ),
     shell:
         """
         (echo "`date -R`: Trimming adapters..." &&
@@ -30,26 +36,33 @@ rule cutadapt_se:
         {{ echo "`date -R`: Process failed..."; exit 1; }}  )  > {log} 2>&1
         """
 
+
 rule cutadapt_pe:
     input:
-        fq1="resources/samples/{samples}_1.fastq.gz", 
-        fq2="resources/samples/{samples}_2.fastq.gz", 
+        fq1="resources/samples/{samples}_1.fastq.gz",
+        fq2="resources/samples/{samples}_2.fastq.gz",
     output:
         fastq1=temp("results/{method}/{samples}/{samples}_cutadapt_1.fastq.gz"),
         fastq2=temp("results/{method}/{samples}/{samples}_cutadapt_2.fastq.gz"),
-        qc=report("results/{method}/{samples}/{samples}_cutadapt.qc.txt", category="QC"),
-    params:
-        adapters=lambda w: getMethodParams(w, config["meta"], "adaptor", 
-            config["XR"], config["DS"]),
-        extra=lambda w: getMethodParams(w, config["meta"], "cutadapt", 
-            config["XR"], config["DS"]),
-    threads: 16
+        qc=report(
+            "results/{method}/{samples}/{samples}_cutadapt.qc.txt",
+            caption="../report/cutadapt.rst",
+            category="QC",
+        ),
     log:
         "logs/rule/cutadapt_pe/{samples}_{method}.log",
     benchmark:
-        "logs/rule/cutadapt_pe/{samples}_{method}.benchmark.txt",
+        "logs/rule/cutadapt_pe/{samples}_{method}.benchmark.txt"
     conda:
         "../envs/cutadapt.yaml"
+    threads: 16
+    params:
+        adapters=lambda w: getMethodParams(
+            w, config["meta"], "adaptor", config["XR"], config["DS"]
+        ),
+        extra=lambda w: getMethodParams(
+            w, config["meta"], "cutadapt", config["XR"], config["DS"]
+        ),
     shell:
         """
         (echo "`date -R`: Trimming adapters for paired-end..." &&
@@ -65,6 +78,7 @@ rule cutadapt_pe:
         {{ echo "`date -R`: Process failed..."; exit 1; }}  )  > {log} 2>&1
         """
 
+
 rule bowtie2_se:
     input:
         sample=[rules.cutadapt_se.output.fastq],
@@ -72,17 +86,21 @@ rule bowtie2_se:
     output:
         sam=temp("results/{method}/{samples}/{samples}_cutadapt_se_{build}.sam"),
         bam="results/{method}/{samples}/{samples}_cutadapt_se_{build}.bam",
-    params:
-        ref_genome="resources/ref_genomes/{build}/Bowtie2/genome_{build}",
-        extra="--seed 1 --reorder --rg-id {samples} --rg SM:{samples} --rg PL:ILLUMINA",
-    threads: 16  
     log:
-        report("logs/rule/bowtie2_se/{samples}_{build}_{method}.log", category="QC"),
+        report(
+            "logs/rule/bowtie2_se/{samples}_{build}_{method}.log",
+            caption="../report/bowtie2.rst",
+            category="QC",
+        ),
     benchmark:
-        "logs/rule/bowtie2_se/{samples}_{build}_{method}.benchmark.txt",
+        "logs/rule/bowtie2_se/{samples}_{build}_{method}.benchmark.txt"
     conda:
         "../envs/preprocess.yaml"
-    shell:  
+    threads: 16
+    params:
+        ref_genome=lambda w, input: bowtie2Prefix(input.bowtie2),
+        extra="--seed 1 --reorder --rg-id {samples} --rg SM:{samples} --rg PL:ILLUMINA",
+    shell:
         """
         (echo "`date -R`: Aligning fastq file..." &&
         bowtie2 \
@@ -98,6 +116,7 @@ rule bowtie2_se:
         echo "`date -R`: Success! Conversion is done." || 
         {{ echo "`date -R`: Process failed..."; rm {output.bam}; exit 1; }}  )  >> {log} 2>&1
         """
+
 
 rule bowtie2_pe:
     input:
@@ -106,17 +125,21 @@ rule bowtie2_pe:
     output:
         sam=temp("results/{method}/{samples}/{samples}_cutadapt_pe_{build}.sam"),
         bam="results/{method}/{samples}/{samples}_cutadapt_pe_{build}.bam",
-    params:
-        ref_genome="resources/ref_genomes/{build}/Bowtie2/genome_{build}",
-        extra="-X 1000 --seed 1 --reorder --rg-id {samples} --rg SM:{samples} --rg PL:ILLUMINA",
-    threads: 16  
     log:
-        report("logs/rule/bowtie2_pe/{samples}_{build}_{method}.log", category="QC"),
+        report(
+            "logs/rule/bowtie2_pe/{samples}_{build}_{method}.log",
+            caption="../report/bowtie2.rst",
+            category="QC",
+        ),
     benchmark:
-        "logs/rule/bowtie2_pe/{samples}_{build}_{method}.benchmark.txt",
+        "logs/rule/bowtie2_pe/{samples}_{build}_{method}.benchmark.txt"
     conda:
         "../envs/preprocess.yaml"
-    shell:  
+    threads: 16
+    params:
+        ref_genome=lambda w, input: bowtie2Prefix(input.bowtie2),
+        extra="-X 1000 --seed 1 --reorder --rg-id {samples} --rg SM:{samples} --rg PL:ILLUMINA",
+    shell:
         """
         (echo "`date -R`: Aligning fastq files..." &&
         bowtie2 \
@@ -133,6 +156,7 @@ rule bowtie2_pe:
         {{ echo "`date -R`: Process failed..."; rm {output.bam}; exit 1; }}  )  >> {log} 2>&1
         """
 
+
 rule bowtie2_se_input:
     input:
         sample=["resources/input/{samples}.fastq.gz"],
@@ -140,17 +164,21 @@ rule bowtie2_se_input:
     output:
         sam=temp("results/input/{samples}/{samples}_se_{build}.sam"),
         bam="results/input/{samples}/{samples}_se_{build}.bam",
-    params:
-        ref_genome="resources/ref_genomes/{build}/Bowtie2/genome_{build}",
-        extra="--seed 1 --reorder",
-    threads: 16  
     log:
-        report("logs/rule/bowtie2_se_input/{samples}_{build}.log", category="QC"),
+        report(
+            "logs/rule/bowtie2_se_input/{samples}_{build}.log",
+            caption="../report/bowtie2.rst",
+            category="QC",
+        ),
     benchmark:
-        "logs/rule/bowtie2_se_input/{samples}_{build}.benchmark.txt",
+        "logs/rule/bowtie2_se_input/{samples}_{build}.benchmark.txt"
     conda:
         "../envs/preprocess.yaml"
-    shell:  
+    threads: 16
+    params:
+        ref_genome=lambda w, input: bowtie2Prefix(input.bowtie2),
+        extra="--seed 1 --reorder",
+    shell:
         """
         (echo "`date -R`: Aligning fastq file..." &&
         bowtie2 \
@@ -167,24 +195,32 @@ rule bowtie2_se_input:
         {{ echo "`date -R`: Process failed..."; rm {output.bam}; exit 1; }}  )  >> {log} 2>&1
         """
 
+
 rule bowtie2_pe_input:
     input:
-        sample=["resources/input/{samples}_1.fastq.gz", "resources/input/{samples}_2.fastq.gz"],
+        sample=[
+            "resources/input/{samples}_1.fastq.gz",
+            "resources/input/{samples}_2.fastq.gz",
+        ],
         bowtie2="resources/ref_genomes/{build}/Bowtie2/genome_{build}.1.bt2",
     output:
         sam=temp("results/input/{samples}/{samples}_pe_{build}.sam"),
         bam="results/input/{samples}/{samples}_pe_{build}.bam",
-    params:
-        ref_genome="resources/ref_genomes/{build}/Bowtie2/genome_{build}",
-        extra="-X 1000 --seed 1 --reorder",
-    threads: 16  
     log:
-        report("logs/rule/bowtie2_pe_input/{samples}_{build}.log", category="QC"),
+        report(
+            "logs/rule/bowtie2_pe_input/{samples}_{build}.log",
+            caption="../report/bowtie2.rst",
+            category="QC",
+        ),
     benchmark:
-        "logs/rule/bowtie2_pe_input/{samples}_{build}.benchmark.txt",
+        "logs/rule/bowtie2_pe_input/{samples}_{build}.benchmark.txt"
     conda:
         "../envs/preprocess.yaml"
-    shell:  
+    threads: 16
+    params:
+        ref_genome=lambda w, input: bowtie2Prefix(input.bowtie2),
+        extra="-X 1000 --seed 1 --reorder",
+    shell:
         """
         (echo "`date -R`: Aligning fastq files..." &&
         bowtie2 \
@@ -201,21 +237,26 @@ rule bowtie2_pe_input:
         {{ echo "`date -R`: Process failed..."; rm {output.bam}; exit 1; }}  )  >> {log} 2>&1
         """
 
+
 rule sort_rmPG_se:
     input:
         rules.bowtie2_se.output.bam,
     output:
-        header=temp("results/{method}/{samples}/{samples}_cutadapt_se_{build}_header.txt"),
-        sort=temp("results/{method}/{samples}/{samples}_cutadapt_se_{build}_samSorted.bam"),
-    params:
-        tmpdir="results/{method}/{samples}/",
-    threads: 16
+        header=temp(
+            "results/{method}/{samples}/{samples}_cutadapt_se_{build}_header.txt"
+        ),
+        sort=temp(
+            "results/{method}/{samples}/{samples}_cutadapt_se_{build}_samSorted.bam"
+        ),
     log:
         "logs/rule/sort_rmPG_se/{samples}_{method}_{build}.log",
     benchmark:
-        "logs/rule/sort_rmPG_se/{samples}_{method}_{build}.benchmark.txt",
+        "logs/rule/sort_rmPG_se/{samples}_{method}_{build}.benchmark.txt"
     conda:
         "../envs/preprocess.yaml"
+    threads: 16
+    params:
+        tmpdir=lambda w, output: outDir(output[0]) + "/",
     shell:
         """
         (echo "`date -R`: Parsing the headers..." &&
@@ -230,21 +271,26 @@ rule sort_rmPG_se:
         {{ echo "`date -R`: Process failed..."; rm {output.sort}; exit 1; }}  ) >> {log} 2>&1
         """
 
+
 rule sort_rmPG_pe:
     input:
         rules.bowtie2_pe.output.bam,
     output:
-        header=temp("results/{method}/{samples}/{samples}_cutadapt_pe_{build}_header.txt"),
-        sort=temp("results/{method}/{samples}/{samples}_cutadapt_pe_{build}_samSorted.bam"),
-    params:
-        tmpdir="results/{method}/{samples}/",
-    threads: 16
+        header=temp(
+            "results/{method}/{samples}/{samples}_cutadapt_pe_{build}_header.txt"
+        ),
+        sort=temp(
+            "results/{method}/{samples}/{samples}_cutadapt_pe_{build}_samSorted.bam"
+        ),
     log:
         "logs/rule/sort_rmPG_pe/{samples}_{method}_{build}.log",
     benchmark:
-        "logs/rule/sort_rmPG_pe/{samples}_{method}_{build}.benchmark.txt",
+        "logs/rule/sort_rmPG_pe/{samples}_{method}_{build}.benchmark.txt"
     conda:
         "../envs/preprocess.yaml"
+    threads: 16
+    params:
+        tmpdir=lambda w, output: outDir(output[0]) + "/",
     shell:
         """
         (echo "`date -R`: Parsing the headers excluding the @PG headers..." &&
@@ -259,6 +305,7 @@ rule sort_rmPG_pe:
         {{ echo "`date -R`: Process failed..."; rm {output.sort}; exit 1; }}  ) >> {log} 2>&1
         """
 
+
 rule mark_duplicates_se:
     input:
         rules.sort_rmPG_se.output.sort,
@@ -267,11 +314,11 @@ rule mark_duplicates_se:
         metrics="results/{method}/{samples}/{samples}_cutadapt_se_dedup_{build}.metrics.txt",
     log:
         "logs/rule/mark_duplicates_se/{samples}_{method}_{build}.log",
-    params:
-        extra="--REMOVE_DUPLICATES true",
-        tmpdir="results/{method}/{samples}/",
     conda:
         "../envs/picard.yaml"
+    params:
+        extra="--REMOVE_DUPLICATES true",
+        tmpdir=lambda w, output: outDir(output[0]) + "/",
     shell:
         """
         (echo "`date -R`: Removing duplicates..." &&
@@ -284,6 +331,7 @@ rule mark_duplicates_se:
         echo "`date -R`: Success!" || 
         {{ echo "`date -R`: Process failed..."; exit 1; }}  )  > {log} 2>&1
         """
+
 
 rule mark_duplicates_pe:
     input:
@@ -293,11 +341,11 @@ rule mark_duplicates_pe:
         metrics="results/{method}/{samples}/{samples}_cutadapt_pe_dedup_{build}.metrics.txt",
     log:
         "logs/rule/mark_duplicates_pe/{samples}_{method}_{build}.log",
-    params:
-        extra="--REMOVE_DUPLICATES true",
-        tmpdir="results/{method}/{samples}/",
     conda:
         "../envs/picard.yaml"
+    params:
+        extra="--REMOVE_DUPLICATES true",
+        tmpdir=lambda w, output: outDir(output[0]) + "/",
     shell:
         """
         (echo "`date -R`: Removing duplicates..." &&
@@ -311,6 +359,7 @@ rule mark_duplicates_pe:
         {{ echo "`date -R`: Process failed..."; exit 1; }}  )  > {log} 2>&1
         """
 
+
 rule bam2bed_se:
     input:
         rules.mark_duplicates_se.output.bam,
@@ -318,18 +367,19 @@ rule bam2bed_se:
         bed="results/{method}/{samples}/{samples}_{build}_se.bed",
         bam="results/{method}/{samples}/{samples}_{build}_se_sortedbyCoordinates.bam",
         idx="results/{method}/{samples}/{samples}_{build}_se_sortedbyCoordinates.bam.bai",
-    params:
-        q_trim=lambda w: getMethodParams(w, config["meta"], "samtools", 
-            config["XR"], config["DS"]), 
-        tmpdir="results/{method}/{samples}/",
-    threads: 16
     log:
         "logs/rule/bam2bed_se/{samples}_{build}_{method}.log",
     benchmark:
-        "logs/rule/bam2bed_se/{samples}_{build}_{method}.benchmark.txt",
+        "logs/rule/bam2bed_se/{samples}_{build}_{method}.benchmark.txt"
     conda:
         "../envs/preprocess.yaml"
-    shell:  
+    threads: 16
+    params:
+        q_trim=lambda w: getMethodParams(
+            w, config["meta"], "samtools", config["XR"], config["DS"]
+        ),
+        tmpdir=lambda w, output: outDir(output[0]) + "/",
+    shell:
         """
         (echo "`date -R`: Sorting (coordinates) bam file..." &&
         samtools sort {input} -o {output.bam} -@ {threads} -T {params.tmpdir} &&
@@ -342,11 +392,12 @@ rule bam2bed_se:
         {{ echo "`date -R`: Process failed..."; rm {output}; exit 1; }}  ) >> {log} 2>&1
 
         (echo "`date -R`: Processing bam file..." && 
-        samtools view {params.q_trim} -b {input} |&
+        samtools view {params.q_trim} -b {input} |
         bedtools bamtobed > {output.bed} &&
         echo "`date -R`: Success! Bam file converted to bed format." || 
         {{ echo "`date -R`: Process failed..."; rm {output}; exit 1; }}  ) >> {log} 2>&1
         """
+
 
 rule bam2bed_pe:
     input:
@@ -356,18 +407,19 @@ rule bam2bed_pe:
         bam=temp("results/{method}/{samples}/{samples}_{build}_sorted.bam"),
         bam2="results/{method}/{samples}/{samples}_{build}_pe_sortedbyCoordinates.bam",
         idx="results/{method}/{samples}/{samples}_{build}_pe_sortedbyCoordinates.bam.bai",
-    params:
-        q_trim=lambda w: getMethodParams(w, config["meta"], "samtools", 
-            config["XR"], config["DS"]), 
-        tmpdir="results/{method}/{samples}/",
-    threads: 16
     log:
         "logs/rule/bam2bed_pe/{samples}_{build}_{method}.log",
     benchmark:
-        "logs/rule/bam2bed_pe/{samples}_{build}_{method}.benchmark.txt",
+        "logs/rule/bam2bed_pe/{samples}_{build}_{method}.benchmark.txt"
     conda:
         "../envs/preprocess.yaml"
-    shell:  
+    threads: 16
+    params:
+        q_trim=lambda w: getMethodParams(
+            w, config["meta"], "samtools", config["XR"], config["DS"]
+        ),
+        tmpdir=lambda w, output: outDir(output[0]) + "/",
+    shell:
         """
         (echo "`date -R`: Sorting (name) bam file..." &&
         samtools sort -n {input} -o {output.bam} \
@@ -387,8 +439,8 @@ rule bam2bed_pe:
         {{ echo "`date -R`: Process failed..."; exit 1; }}  ) >> {log} 2>&1
 
         (echo "`date -R`: Processing bam file..." &&
-        samtools view {params.q_trim} {output.bam} |&
-        bedtools bamtobed -bedpe -mate1 |&
+        samtools view {params.q_trim} {output.bam} |
+        bedtools bamtobed -bedpe -mate1 |
         awk '{{\
             if ($9=="+")\
                 print $1"\\t"$2"\\t"$6"\\t"$7"\\t"$8"\\t"$9;\
@@ -399,6 +451,7 @@ rule bam2bed_pe:
         {{ echo "`date -R`: Process failed..."; rm {output.bed}; exit 1; }}  ) >> {log} 2>&1
         """
 
+
 rule bam2bed_se_input:
     input:
         rules.bowtie2_se_input.output.bam,
@@ -406,17 +459,17 @@ rule bam2bed_se_input:
         bed="results/input/{samples}/{samples}_{build}_se.bed",
         bam="results/input/{samples}/{samples}_{build}_se_sortedbyCoordinates.bam",
         idx="results/input/{samples}/{samples}_{build}_se_sortedbyCoordinates.bam.bai",
-    params:
-        q_trim="-q 20",
-        tmpdir="results/input/{samples}/",
-    threads: 16
     log:
         "logs/rule/bam2bed_se_input/{samples}_{build}.log",
     benchmark:
-        "logs/rule/bam2bed_se_input/{samples}_{build}.benchmark.txt",
+        "logs/rule/bam2bed_se_input/{samples}_{build}.benchmark.txt"
     conda:
         "../envs/preprocess.yaml"
-    shell:  
+    threads: 16
+    params:
+        q_trim="-q 20",
+        tmpdir=lambda w, output: outDir(output[0]) + "/",
+    shell:
         """
         (echo "`date -R`: Sorting (coordinates) bam file..." &&
         samtools sort {input} -o {output.bam} -@ {threads} -T {params.tmpdir} &&
@@ -429,11 +482,12 @@ rule bam2bed_se_input:
         {{ echo "`date -R`: Process failed..."; rm {output}; exit 1; }}  ) >> {log} 2>&1
 
         (echo "`date -R`: Processing bam file..." && 
-        samtools view {params.q_trim} -b {input} |&
+        samtools view {params.q_trim} -b {input} |
         bedtools bamtobed > {output.bed} &&
         echo "`date -R`: Success! Bam file converted to bed format." || 
         {{ echo "`date -R`: Process failed..."; rm {output}; exit 1; }}  ) >> {log} 2>&1
         """
+
 
 rule bam2bed_pe_input:
     input:
@@ -443,17 +497,17 @@ rule bam2bed_pe_input:
         bam=temp("results/input/{samples}/{samples}_{build}_sorted.bam"),
         bam2="results/input/{samples}/{samples}_{build}_pe_sortedbyCoordinates.bam",
         idx="results/input/{samples}/{samples}_{build}_pe_sortedbyCoordinates.bam.bai",
-    params:
-        q_trim="-q 20 -bf 0x2",
-        tmpdir="results/input/{samples}/",
-    threads: 16
     log:
         "logs/rule/bam2bed_pe_input/{samples}_{build}.log",
     benchmark:
-        "logs/rule/bam2bed_pe_input/{samples}_{build}.benchmark.txt",
+        "logs/rule/bam2bed_pe_input/{samples}_{build}.benchmark.txt"
     conda:
         "../envs/preprocess.yaml"
-    shell:  
+    threads: 16
+    params:
+        q_trim="-q 20 -bf 0x2",
+        tmpdir=lambda w, output: outDir(output[0]) + "/",
+    shell:
         """
         (echo "`date -R`: Sorting (name) bam file..." &&
         samtools sort -n {input} -o {output.bam} \
@@ -473,8 +527,8 @@ rule bam2bed_pe_input:
         {{ echo "`date -R`: Process failed..."; exit 1; }}  ) >> {log} 2>&1
 
         (echo "`date -R`: Processing bam file..." &&
-        samtools view {params.q_trim} {output.bam} |&
-        bedtools bamtobed -bedpe -mate1 |&
+        samtools view {params.q_trim} {output.bam} |
+        bedtools bamtobed -bedpe -mate1 |
         awk '{{\
             if ($9=="+")\
                 print $1"\\t"$2"\\t"$6"\\t"$7"\\t"$8"\\t"$9;\
