@@ -75,9 +75,12 @@ recommended by Snakemake:
 - `results/`: contains the generated files and figures. 
     This folder will automatically appear when you run the workflow.
 
-- `workflow/`: contains `envs/` where the environments are stored,
+- `workflow/`: contains `Snakefile`, the entry point of the workflow, 
+    `envs/` where the environments are stored,
     `rules/` where the Snakemake rules are stored, and 
     `scripts/` where the scripts used inside the rules are stored. 
+    The `Snakefile` at the repository root only includes this one, so that 
+    `snakemake` can still be called from the root directory. 
 
 <br>
 
@@ -289,3 +292,35 @@ the code below should be run after workflow:
 ```
 snakemake --report report.zip
 ```
+
+<br>
+
+## Use as a module
+
+The workflow can be imported by another Snakemake workflow with the
+[`module`](https://snakemake.readthedocs.io/en/stable/snakefiles/modularization.html#modules)
+directive. `workflow/Snakefile` is the entry point:
+
+```python
+module xr_ds:
+    snakefile: "path/to/xr-ds-seq-snakemake/workflow/Snakefile"
+    config: config["xr_ds"]
+    prefix: "xr_ds"
+
+use rule * from xr_ds exclude all as xr_ds_*
+```
+
+The config passed to the module only has to contain `meta` and `genome`; the
+method defaults from `config/config_initial.yaml` are filled in by the workflow
+itself, because Snakemake skips a module's own `configfile:` statements.
+Per-sample `params` blocks (see the configuration section) work the same way
+inside the module and must be passed through in `meta`.
+
+`prefix` relocates every input, output, log and benchmark of the module, so
+sample files are read from `xr_ds/resources/samples/` and results are written to
+`xr_ds/results/` instead of the importing workflow's own directories. Leave it
+out to share those directories.
+
+Rule `all` collects the outputs of every sample and is excluded above, since the
+importing workflow defines its own target rule. To depend on the same set of
+files, drop `exclude all` and use `rules.xr_ds_all.input`.

@@ -291,7 +291,8 @@ rule filtbyMotifs:
     output:
         "results/{method}/{samples}/{samples}_{build}_sorted_ds_dipyrimidines_{strand}.bed",
     params:
-        lambda w: getMotif(w.samples, config["meta"][w.samples]["product"]),
+        motif=lambda w: getMotif(w.samples, config["meta"][w.samples]["product"]),
+        script=scriptPath("fa2bedByChoosingReadMotifs.py"),
     log:
         "logs/rule/filtbyMotifs/{samples}_{build}_{method}_{strand}.log",
     benchmark:
@@ -299,10 +300,10 @@ rule filtbyMotifs:
     shell:  
         """
         (echo "`date -R`: Filtering by the given motif..." &&
-        workflow/scripts/fa2bedByChoosingReadMotifs.py \
+        python3 {params.script} \
         -i {input} \
         -o {output} \
-        -r {params} &&
+        -r {params.motif} &&
         echo "`date -R`: Success! Filtering is done." ||
         {{ echo "`date -R`: Process failed..."; rm {output}; exit 1; }}  ) > {log} 2>&1
         """

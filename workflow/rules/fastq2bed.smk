@@ -73,7 +73,7 @@ rule bowtie2_se:
         sam=temp("results/{method}/{samples}/{samples}_cutadapt_se_{build}.sam"),
         bam="results/{method}/{samples}/{samples}_cutadapt_se_{build}.bam",
     params:
-        ref_genome="resources/ref_genomes/{build}/Bowtie2/genome_{build}",
+        ref_genome=lambda w, input: bowtie2Prefix(input.bowtie2),
         extra="--seed 1 --reorder --rg-id {samples} --rg SM:{samples} --rg PL:ILLUMINA",
     threads: 16  
     log:
@@ -107,7 +107,7 @@ rule bowtie2_pe:
         sam=temp("results/{method}/{samples}/{samples}_cutadapt_pe_{build}.sam"),
         bam="results/{method}/{samples}/{samples}_cutadapt_pe_{build}.bam",
     params:
-        ref_genome="resources/ref_genomes/{build}/Bowtie2/genome_{build}",
+        ref_genome=lambda w, input: bowtie2Prefix(input.bowtie2),
         extra="-X 1000 --seed 1 --reorder --rg-id {samples} --rg SM:{samples} --rg PL:ILLUMINA",
     threads: 16  
     log:
@@ -141,7 +141,7 @@ rule bowtie2_se_input:
         sam=temp("results/input/{samples}/{samples}_se_{build}.sam"),
         bam="results/input/{samples}/{samples}_se_{build}.bam",
     params:
-        ref_genome="resources/ref_genomes/{build}/Bowtie2/genome_{build}",
+        ref_genome=lambda w, input: bowtie2Prefix(input.bowtie2),
         extra="--seed 1 --reorder",
     threads: 16  
     log:
@@ -175,7 +175,7 @@ rule bowtie2_pe_input:
         sam=temp("results/input/{samples}/{samples}_pe_{build}.sam"),
         bam="results/input/{samples}/{samples}_pe_{build}.bam",
     params:
-        ref_genome="resources/ref_genomes/{build}/Bowtie2/genome_{build}",
+        ref_genome=lambda w, input: bowtie2Prefix(input.bowtie2),
         extra="-X 1000 --seed 1 --reorder",
     threads: 16  
     log:
@@ -208,7 +208,7 @@ rule sort_rmPG_se:
         header=temp("results/{method}/{samples}/{samples}_cutadapt_se_{build}_header.txt"),
         sort=temp("results/{method}/{samples}/{samples}_cutadapt_se_{build}_samSorted.bam"),
     params:
-        tmpdir="results/{method}/{samples}/",
+        tmpdir=lambda w, output: outDir(output[0]) + "/",
     threads: 16
     log:
         "logs/rule/sort_rmPG_se/{samples}_{method}_{build}.log",
@@ -237,7 +237,7 @@ rule sort_rmPG_pe:
         header=temp("results/{method}/{samples}/{samples}_cutadapt_pe_{build}_header.txt"),
         sort=temp("results/{method}/{samples}/{samples}_cutadapt_pe_{build}_samSorted.bam"),
     params:
-        tmpdir="results/{method}/{samples}/",
+        tmpdir=lambda w, output: outDir(output[0]) + "/",
     threads: 16
     log:
         "logs/rule/sort_rmPG_pe/{samples}_{method}_{build}.log",
@@ -269,7 +269,7 @@ rule mark_duplicates_se:
         "logs/rule/mark_duplicates_se/{samples}_{method}_{build}.log",
     params:
         extra="--REMOVE_DUPLICATES true",
-        tmpdir="results/{method}/{samples}/",
+        tmpdir=lambda w, output: outDir(output[0]) + "/",
     conda:
         "../envs/picard.yaml"
     shell:
@@ -295,7 +295,7 @@ rule mark_duplicates_pe:
         "logs/rule/mark_duplicates_pe/{samples}_{method}_{build}.log",
     params:
         extra="--REMOVE_DUPLICATES true",
-        tmpdir="results/{method}/{samples}/",
+        tmpdir=lambda w, output: outDir(output[0]) + "/",
     conda:
         "../envs/picard.yaml"
     shell:
@@ -321,7 +321,7 @@ rule bam2bed_se:
     params:
         q_trim=lambda w: getMethodParams(w, config["meta"], "samtools", 
             config["XR"], config["DS"]), 
-        tmpdir="results/{method}/{samples}/",
+        tmpdir=lambda w, output: outDir(output[0]) + "/",
     threads: 16
     log:
         "logs/rule/bam2bed_se/{samples}_{build}_{method}.log",
@@ -359,7 +359,7 @@ rule bam2bed_pe:
     params:
         q_trim=lambda w: getMethodParams(w, config["meta"], "samtools", 
             config["XR"], config["DS"]), 
-        tmpdir="results/{method}/{samples}/",
+        tmpdir=lambda w, output: outDir(output[0]) + "/",
     threads: 16
     log:
         "logs/rule/bam2bed_pe/{samples}_{build}_{method}.log",
@@ -408,7 +408,7 @@ rule bam2bed_se_input:
         idx="results/input/{samples}/{samples}_{build}_se_sortedbyCoordinates.bam.bai",
     params:
         q_trim="-q 20",
-        tmpdir="results/input/{samples}/",
+        tmpdir=lambda w, output: outDir(output[0]) + "/",
     threads: 16
     log:
         "logs/rule/bam2bed_se_input/{samples}_{build}.log",
@@ -445,7 +445,7 @@ rule bam2bed_pe_input:
         idx="results/input/{samples}/{samples}_{build}_pe_sortedbyCoordinates.bam.bai",
     params:
         q_trim="-q 20 -bf 0x2",
-        tmpdir="results/input/{samples}/",
+        tmpdir=lambda w, output: outDir(output[0]) + "/",
     threads: 16
     log:
         "logs/rule/bam2bed_pe_input/{samples}_{build}.log",

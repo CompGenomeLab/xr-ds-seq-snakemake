@@ -1,0 +1,49 @@
+#!/bin/env python
+
+#### configuration file ####
+# Skipped automatically when this workflow is imported with the `module`
+# directive: the importing workflow passes its own `config` instead. The
+# defaults from config/config_initial.yaml are loaded by common.smk, so they
+# apply in both cases.
+configfile: "config/config.yaml"
+
+# singularity image to use
+containerized: "docker://azgarian/snakemake:1.2"
+
+include: "rules/common.smk"
+
+wildcard_constraints:
+    build=config["genome"]["build"],
+    method="|".join(set(config["meta"][sample]["method"] for sample in config["meta"])),
+
+ruleorder: rename_raw > sra_pe
+ruleorder: rename_raw_input > sra_pe_input
+ruleorder: rename_raw > sra_se
+ruleorder: rename_raw_input > sra_se_input
+
+rule all:
+    default_target: True
+    input:
+        lambda w: allInput(config["genome"]["build"], config["meta"]),
+
+# Downloading reference genome and generating related files
+include: "rules/prepare_genome.smk"
+
+# Download and rename (if necessary) sample files
+include: "rules/download_sample.smk"
+
+# Quality control
+include: "rules/fastqc.smk"
+
+# Adaptor handling, mapping, quality trimming, and converting to bed
+include: "rules/fastq2bed.smk"
+
+# Sorting, filtering, calculating length dist., filtering damage-seq samples by
+# motif, producing bigwig files
+include: "rules/process_bed.smk"
+
+# Simulating the sample reads
+include: "rules/simulation.smk"
+
+# Plotting length distribution, nucleotide enrichment, and bam correlations
+include: "rules/plot.smk"

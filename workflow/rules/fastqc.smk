@@ -7,9 +7,9 @@ rule fastqc_se:
         zip="results/processed_files/{samples}_fastqc.zip",
     wildcard_constraints:
         samples='|'.join([s for s in config["meta"].keys()]),
-    params: 
+    params:
         extra="",
-        tmpdir="results/processed_files/{samples}",
+        tmpdir=lambda w, output: os.path.join(outDir(output.html), w.samples),
     log:
         "logs/rule/fastqc_se/{samples}.log",
     benchmark:
@@ -42,9 +42,10 @@ rule fastqc_pe:
     wildcard_constraints:
         samples='|'.join([s for s in config["meta"].keys()]),
         ext='R1|R2|1|2',
-    params: 
+    params:
         extra="",
-        tmpdir="results/processed_files/{samples}_{ext}",
+        tmpdir=lambda w, output: os.path.join(outDir(output.html),
+            f"{w.samples}_{w.ext}"),
         name="{samples}_{ext}",
     log:
         "logs/rule/fastqc_pe/{samples}_{ext}.log",

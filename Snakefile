@@ -1,45 +1,21 @@
 #!/bin/env python
 
-#### configuration file ####
-configfile: "config/config_initial.yaml" 
-configfile: "config/config.yaml"
+# The workflow itself lives in workflow/Snakefile, which is the standard
+# Snakemake layout and the entry point to use when importing this pipeline from
+# another workflow:
+#
+#   module xr_ds:
+#       snakefile: "path/to/xr-ds-seq-snakemake/workflow/Snakefile"
+#       config: config["xr_ds"]
+#       prefix: "xr_ds"
+#
+#   use rule * from xr_ds exclude all as xr_ds_*
+#
+# This file only keeps `snakemake` working when it is called from the
+# repository root.
 
-# singularity image to use
-containerized: "docker://azgarian/snakemake:1.2"
-
-include: "workflow/rules/common.smk"
-
-wildcard_constraints:
-    build=config["genome"]["build"],
-    method="|".join(set(config["meta"][sample]["method"] for sample in config["meta"])),
-
-ruleorder: rename_raw > sra_pe
-ruleorder: rename_raw_input > sra_pe_input
-ruleorder: rename_raw > sra_se
-ruleorder: rename_raw_input > sra_se_input
-
-rule all:
-    input:
-        lambda w: allInput(config["genome"]["build"], config["meta"]),
-
-# Downloading reference genome and generating related files  
-include: "workflow/rules/prepare_genome.smk"
-
-# Download and rename (if necessary) sample files
-include: "workflow/rules/download_sample.smk"
-
-# Quality control
-include: "workflow/rules/fastqc.smk"
-
-# Adaptor handling, mapping, quality trimming, and converting to bed
-include: "workflow/rules/fastq2bed.smk"
-
-# Sorting, filtering, calculating length dist., filtering damage-seq samples by
-# motif, producing bigwig files
-include: "workflow/rules/process_bed.smk"
-
-# Simulating the sample reads
-include: "workflow/rules/simulation.smk"
-
-# Plotting length distribution, nucleotide enrichment, and bam correlations
-include: "workflow/rules/plot.smk"
+# The `include:` directive restores the previous default target after reading
+# the included file, which would leave this workflow without one. Calling
+# workflow.include() directly is the same operation with that restore disabled,
+# so `rule all` from workflow/Snakefile stays the default target.
+workflow.include("workflow/Snakefile", overwrite_default_target=True)

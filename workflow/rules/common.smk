@@ -3,8 +3,88 @@
 import warnings
 import os
 import subprocess
+import yaml
+
+################### Script Paths ###############################################
+
+# The workflow's own directories, resolved once from the location of this file.
+# A plain "workflow/scripts/..." string in a shell command is resolved against
+# the working directory, which belongs to the importing workflow when this
+# pipeline is used with the `module` directive, so it would no longer point
+# here.
+WORKFLOW_DIR = os.path.dirname(
+    workflow.current_basedir.get_path_or_uri(secret_free=False))
+SCRIPTS_DIR = os.path.join(WORKFLOW_DIR, "scripts")
+
+def scriptPath(name):
+
+    """
+    Absolute path to one of the workflow's own scripts.
+
+    Rules pass the result through `params`, because a `shell:` string is
+    re-formatted in the namespace of the importing workflow, where the names
+    defined in this file do not exist.
+    """
+
+    local = os.path.join(SCRIPTS_DIR, name)
+
+    if os.path.exists(local):
+        return local
+
+    # The workflow itself was loaded from a remote location, so there is no
+    # local scripts directory and the files have to come from the source cache.
+    return workflow.source_path(f"../scripts/{name}")
+
+if not os.path.isdir(SCRIPTS_DIR):
+    # The source cache only materialises the files it is asked for. The two
+    # modules that the scripts import by name are requested here so that they
+    # end up in the same directory as their importers.
+    workflow.source_path("../scripts/fasta.py")
+    workflow.source_path("../scripts/sequence.py")
+
+################### Configuration ##############################################
+
+def setDefaults(config, defaults):
+
+    """
+    Fills in the keys that config does not define, recursing into nested
+    dictionaries.
+    """
+
+    for key, value in defaults.items():
+        if isinstance(value, dict) and isinstance(config.get(key), dict):
+            setDefaults(config[key], value)
+        elif key not in config:
+            config[key] = value
+
+# Snakemake skips `configfile:` statements when a workflow is used as a module,
+# because the importing workflow supplies the config itself. The method
+# defaults are therefore loaded from the workflow's own directory, so that an
+# importing workflow only has to provide "meta" and "genome".
+with open(workflow.source_path("../../config/config_initial.yaml")) as initial_config:
+    setDefaults(config, yaml.safe_load(initial_config))
 
 ################### Helper Functions ###########################################
+
+def outDir(path):
+
+    """
+    Directory holding the given output file. Used instead of hardcoded
+    "results/..." strings so that temporary files follow the outputs when an
+    importing workflow relocates them with the module `prefix` option.
+    """
+
+    return os.path.dirname(str(path)) or "."
+
+def bowtie2Prefix(index):
+
+    """
+    Strips the ".1.bt2" suffix off a bowtie2 index file to get the prefix that
+    bowtie2 expects. Derived from the index path rather than hardcoded so that
+    it stays in sync with the module `prefix` option.
+    """
+
+    return str(index)[: -len(".1.bt2")]
 
 def getMethodParams(wildcards, metadata, parameter, XR, DS):
 
@@ -122,10 +202,10 @@ def input4rule(wildcards, metadata, rule, filtered=False, build=config["genome"]
     elif rule == "simulation_xr" or rule == "simulation_ds":
 
         if "input" in metadata[wildcards.samples]["simulation"]:
-            input_name = metadata[wildcards.samples]["simulation"]["input"]["name"]    
-            return f"results/input/{input_name}/{input_name}_{build}.fasta"      
+            input_name = metadata[wildcards.samples]["simulation"]["input"]["name"]
+            return f"results/input/{input_name}/{input_name}_{build}.fasta"
         else:
-            return f"resources/ref_genomes/{build}/genome_{build}.ron" 
+            return f"resources/ref_genomes/{build}/genome_{build}.ron"
 
 def getMotif(sample, product):
 

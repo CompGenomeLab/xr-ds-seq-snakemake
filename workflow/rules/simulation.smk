@@ -9,7 +9,8 @@ rule simulation_ds:
         bed="results/{method}/{samples}/{samples}_{build}_DS_sim.bed",  
         fa="results/{method}/{samples}/{samples}_{build}_ds_sim.fa",
     params:
-        ref_genome="resources/ref_genomes/{build}/Bowtie2/genome_{build}",
+        ref_genome=lambda w, input: bowtie2Prefix(input.bowtie2),
+        script=scriptPath("simulation.sh"),
     threads: 16
     log:
         "logs/rule/simulation_ds/{samples}_{build}_{method}.log",
@@ -19,7 +20,7 @@ rule simulation_ds:
         "../envs/preprocess.yaml"
     shell:
         """
-        workflow/scripts/simulation.sh \
+        bash {params.script} \
         {input.bed} \
         {input.genome} \
         {input.inp_file} \
@@ -39,7 +40,8 @@ rule simulation_xr:
         bed="results/{method}/{samples}/{samples}_{build}_XR_sim.bed",
         fa="results/{method}/{samples}/{samples}_{build}_xr_sim.fa",
     params:
-        ref_genome="resources/ref_genomes/{build}/Bowtie2/genome_{build}",
+        ref_genome=lambda w, input: bowtie2Prefix(input.bowtie2),
+        script=scriptPath("simulation.sh"),
     threads: 16
     log:
         "logs/rule/simulation_xr/{samples}_{build}_{method}.log",
@@ -49,7 +51,7 @@ rule simulation_xr:
         "../envs/preprocess.yaml"
     shell:
         """
-        workflow/scripts/simulation.sh \
+        bash {params.script} \
         {input.bed} \
         {input.genome} \
         {input.inp_file} \

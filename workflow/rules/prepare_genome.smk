@@ -30,8 +30,8 @@ rule genome_build:
     benchmark:
         "logs/rule/genome_build/{build}.benchmark.txt",
     params:
-        extra="", 
-        name="resources/ref_genomes/{build}/Bowtie2/genome_{build}",
+        extra="",
+        name=lambda w, output: bowtie2Prefix(output[0]),
     conda:
         "../envs/preprocess.yaml" 
     threads: 
@@ -71,9 +71,11 @@ rule genome_index2ron:
         rules.genome_indexing.output,
     output:
         "resources/ref_genomes/{build}/genome_{build}.ron",
+    params:
+        script=scriptPath("idx2ron.py"),
     log:
         "logs/rule/genome_index2ron/{build}.log",
     benchmark:
         "logs/rule/genome_index2ron/{build}.benchmark.txt",
     shell:
-        "python3 workflow/scripts/idx2ron.py -i {input} -o {output} -l {log}"
+        "python3 {params.script} -i {input} -o {output} -l {log}"

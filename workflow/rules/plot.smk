@@ -6,7 +6,8 @@ rule plot_length:
         report("results/processed_files/{samples}_{build}_{method}_length_distribution.pdf", 
                 category="Length Distribution"),
     params:
-        "{samples}_{build}_{method}",
+        name="{samples}_{build}_{method}",
+        script=scriptPath("lengthDistPlot.r"),
     log:
         "logs/rule/plot_length/{samples}_{build}_{method}.log",
     benchmark:
@@ -15,9 +16,9 @@ rule plot_length:
         "../envs/plot_nuc.yaml"
     shell:  
         """
-        Rscript workflow/scripts/lengthDistPlot.r \
+        Rscript {params.script} \
         -i {input} \
-        -s {params} \
+        -s {params.name} \
         -o {output} \
         -l {log}
         """
@@ -28,6 +29,8 @@ rule nucleotide_table:
     output:
         dinuc="results/{method}/{samples}/{samples}_{build}_sorted_dinucleotideTable.txt",
         nuc="results/{method}/{samples}/{samples}_{build}_sorted_nucleotideTable.txt",
+    params:
+        script=scriptPath("fa2kmerAbundanceTable.py"),
     log:
         "logs/rule/nucleotide_table/{samples}_{build}_{method}.log",
     benchmark:
@@ -35,7 +38,7 @@ rule nucleotide_table:
     shell:  
         """
         (echo "`date -R`: Calculating dinucleotide abundance table..." &&
-        workflow/scripts/fa2kmerAbundanceTable.py \
+        python3 {params.script} \
         -i {input} \
         -k 2 \
         -o {output.dinuc} &&
@@ -44,7 +47,7 @@ rule nucleotide_table:
         > {log} 2>&1
 
         (echo "`date -R`: Calculating nucleotide abundance table..." &&
-        workflow/scripts/fa2kmerAbundanceTable.py \
+        python3 {params.script} \
         -i {input} \
         -k 1 \
         -o {output.nuc}  &&
@@ -59,6 +62,8 @@ rule nucleotide_table_after_filt:
     output:
         dinuc="results/{method}/{samples}/{samples}_{build}_sorted_filt_dinucleotideTable.txt",
         nuc="results/{method}/{samples}/{samples}_{build}_sorted_filt_nucleotideTable.txt",
+    params:
+        script=scriptPath("fa2kmerAbundanceTable.py"),
     log:
         "logs/rule/nucleotide_table_after_filt/{samples}_{build}_{method}.log",
     benchmark:
@@ -66,7 +71,7 @@ rule nucleotide_table_after_filt:
     shell:  
         """
         (echo "`date -R`: Calculating dinucleotide abundance table..." &&
-        workflow/scripts/fa2kmerAbundanceTable.py \
+        python3 {params.script} \
         -i {input} \
         -k 2 \
         -o {output.dinuc} &&
@@ -75,7 +80,7 @@ rule nucleotide_table_after_filt:
         > {log} 2>&1
 
         (echo "`date -R`: Calculating nucleotide abundance table..." &&
-        workflow/scripts/fa2kmerAbundanceTable.py \
+        python3 {params.script} \
         -i {input} \
         -k 1 \
         -o {output.nuc}  &&
@@ -90,6 +95,8 @@ rule nucleotide_table_ds_sim:
     output:
         dinuc="results/{method}/{samples}/{samples}_{build}_DS_sim_dinucleotideTable.txt",
         nuc="results/{method}/{samples}/{samples}_{build}_DS_sim_nucleotideTable.txt",
+    params:
+        script=scriptPath("fa2kmerAbundanceTable.py"),
     log:
         "logs/rule/nucleotide_table_ds_sim/{samples}_{build}_{method}.log",
     benchmark:
@@ -97,7 +104,7 @@ rule nucleotide_table_ds_sim:
     shell:  
         """
         (echo "`date -R`: Calculating dinucleotide abundance table..." &&
-        workflow/scripts/fa2kmerAbundanceTable.py \
+        python3 {params.script} \
         -i {input} \
         -k 2 \
         -o {output.dinuc} &&
@@ -106,7 +113,7 @@ rule nucleotide_table_ds_sim:
         > {log} 2>&1
 
         (echo "`date -R`: Calculating nucleotide abundance table..." &&
-        workflow/scripts/fa2kmerAbundanceTable.py \
+        python3 {params.script} \
         -i {input} \
         -k 1 \
         -o {output.nuc} &&
@@ -122,6 +129,8 @@ rule nucleotide_table_xr_sim:
         dinuc="results/{method}/{samples}/{samples}_{build}_XR_sim_dinucleotideTable.txt",
         nuc="results/{method}/{samples}/{samples}_{build}_XR_sim_nucleotideTable.txt",
         filt="results/{method}/{samples}/{samples}_{build}_XR_sim_filt.fa",
+    params:
+        script=scriptPath("fa2kmerAbundanceTable.py"),
     log:
         "logs/rule/nucleotide_table_xr_sim/{samples}_{build}_{method}.log",
     benchmark:
@@ -139,7 +148,7 @@ rule nucleotide_table_xr_sim:
         > {log} 2>&1
         
         ( echo "`date -R`: Calculating dinucleotide abundance table..." &&
-        workflow/scripts/fa2kmerAbundanceTable.py \
+        python3 {params.script} \
         -i {output.filt} \
         -k 2 \
         -o {output.dinuc} &&
@@ -148,7 +157,7 @@ rule nucleotide_table_xr_sim:
         exit 1; }} ) >> {log} 2>&1
 
         ( echo "`date -R`: Calculating nucleotide abundance table..." &&
-        workflow/scripts/fa2kmerAbundanceTable.py \
+        python3 {params.script} \
         -i {output.filt} \
         -k 1 \
         -o {output.nuc}  &&
@@ -169,6 +178,7 @@ rule plot_nuc:
     params:
         motif=lambda w: getDinuc(w.samples, config["meta"][w.samples]["product"]),
         name="{samples}_{build}_{method}",
+        script=scriptPath("nucleotidePlot.r"),
     log:
         "logs/rule/plot_nuc/{samples}_{build}_{method}.log",
     benchmark:
@@ -177,7 +187,7 @@ rule plot_nuc:
         "../envs/plot_nuc.yaml"
     shell:  
         """
-        Rscript workflow/scripts/nucleotidePlot.r \
+        Rscript {params.script} \
         -i {input.dinuc} \
         -k 2 \
         -s {params.name} \
@@ -185,7 +195,7 @@ rule plot_nuc:
         -o {output.dinuc} \
         -l {log}
 
-        Rscript workflow/scripts/nucleotidePlot.r \
+        Rscript {params.script} \
         -i {input.nuc} \
         -k 1 \
         -s {params.name} \
@@ -205,6 +215,7 @@ rule plot_nuc_after_filt:
     params:
         motif=lambda w: getDinuc(w.samples, config["meta"][w.samples]["product"]),
         name="{samples}_{build}_{method}_filt",
+        script=scriptPath("nucleotidePlot.r"),
     log:
         "logs/rule/plot_nuc_after_filt/{samples}_{build}_{method}.log",
     benchmark:
@@ -213,7 +224,7 @@ rule plot_nuc_after_filt:
         "../envs/plot_nuc.yaml"
     shell:  
         """
-        Rscript workflow/scripts/nucleotidePlot.r \
+        Rscript {params.script} \
         -i {input.dinuc} \
         -k 2 \
         -s {params.name} \
@@ -221,7 +232,7 @@ rule plot_nuc_after_filt:
         -o {output.dinuc} \
         -l {log}
 
-        Rscript workflow/scripts/nucleotidePlot.r \
+        Rscript {params.script} \
         -i {input.nuc} \
         -k 1 \
         -s {params.name} \
@@ -241,6 +252,7 @@ rule plot_nuc_sim:
     params:
         motif=lambda w: getDinuc(w.samples, config["meta"][w.samples]["product"]),
         name="{samples}_{build}_{method}_sim",
+        script=scriptPath("nucleotidePlot.r"),
     log:
         "logs/rule/plot_nuc_sim/{samples}_{build}_{method}.log",
     benchmark:
@@ -249,7 +261,7 @@ rule plot_nuc_sim:
         "../envs/plot_nuc.yaml"
     shell:  
         """
-        Rscript workflow/scripts/nucleotidePlot.r \
+        Rscript {params.script} \
         -i {input.dinuc} \
         -k 2 \
         -s {params.name} \
@@ -257,7 +269,7 @@ rule plot_nuc_sim:
         -o {output.dinuc} \
         -l {log}
 
-        Rscript workflow/scripts/nucleotidePlot.r \
+        Rscript {params.script} \
         -i {input.nuc} \
         -k 1 \
         -s {params.name} \
@@ -272,7 +284,7 @@ rule index_bam:
         bam="results/{method}/{samples}/{samples}_cutadapt_{lo}_{build}_sorted.bam",
         bai="results/{method}/{samples}/{samples}_cutadapt_{lo}_{build}_sorted.bam.bai",
     params:
-        tmpdir="results/{method}/{samples}/",
+        tmpdir=lambda w, output: outDir(output[0]) + "/",
     threads: 16
     log:
         "logs/rule/index_bam/{samples}_{build}_{lo}_{method}.log",
@@ -335,7 +347,7 @@ rule plot_bam_corr:
     benchmark:
         "logs/rule/plot_bam_corr/plot_bam_corr.benchmark.txt",
     conda:
-        "../envs/bam_correlation.yaml"
+        "../envs/deeptools.yaml"
     shell:  
         """
         (echo "`date -R`: Plotting correlation (scatter)..." &&
