@@ -221,9 +221,9 @@ rule rename_raw:
         "logs/rule/rename_raw/{samples}.benchmark.txt",
     shell:
         """
-        mv {input.r1} {output.r1}
+        ln -f {input.r1} {output.r1}
 
-        mv {input.r2} {output.r2}
+        ln -f {input.r2} {output.r2}
         """
 
 rule rename_raw_input:
@@ -239,7 +239,7 @@ rule rename_raw_input:
         "logs/rule/rename_raw_input/{samples}.benchmark.txt",
     shell:
         """
-        mv {input.r1} {output.r1}
+        ln -f {input.r1} {output.r1}
 
-        mv {input.r2} {output.r2}
+        ln -f {input.r2} {output.r2}
         """
