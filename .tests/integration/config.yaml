@@ -1,0 +1,93 @@
+# Integration test samples: every method, layout and simulation mode the
+# workflow supports, built from the three read sets in data/ (see
+# make_data.sh). test_integration.py copies each read set under the sample
+# names below.
+#
+#   xr_*      data/xr.fastq.gz                  XR-seq, single-end
+#   ds_pe_*   data/ds_1.fastq.gz, ds_2.fastq.gz Damage-seq, paired-end
+#   ds_se_*   data/ds_1.fastq.gz                Damage-seq, single-end
+#   input_pe  data/input_1/2.fastq.gz           simulation input, paired-end
+#   input_se  data/input_1.fastq.gz             simulation input, single-end
+
+meta:
+  xr_off:
+    method: XR
+    layout: single
+    product: CPD
+    simulation:
+      enabled: false
+    params:
+      adaptor_se: "-a TGGAATTCTCGGGTGCCAAGG"
+  xr_genome:
+    method: XR
+    layout: single
+    product: CPD
+    simulation:
+      enabled: true
+  xr_input_pe:
+    method: XR
+    layout: single
+    product: CPD
+    simulation:
+      enabled: true
+      input:
+        name: input_pe
+        layout: paired
+  xr_input_se:
+    method: XR
+    layout: single
+    product: CPD
+    simulation:
+      enabled: true
+      input:
+        name: input_se
+        layout: single
+  ds_pe_off:
+    method: DS
+    layout: paired
+    product: CPD
+    simulation:
+      enabled: false
+  ds_pe_genome:
+    method: DS
+    layout: paired
+    product: CPD
+    simulation:
+      enabled: true
+  ds_pe_input_pe:
+    method: DS
+    layout: paired
+    product: CPD
+    simulation:
+      enabled: true
+      input:
+        name: input_pe
+        layout: paired
+  ds_pe_input_se:
+    method: DS
+    layout: paired
+    product: CPD
+    simulation:
+      enabled: true
+      input:
+        name: input_se
+        layout: single
+  ds_se_off:
+    method: DS
+    layout: single
+    product: CPD
+    simulation:
+      enabled: false
+  ds_se_genome:
+    method: DS
+    layout: single
+    product: CPD
+    simulation:
+      enabled: true
+
+# The genome and mappability files are put in place by the test, so these
+# links are never downloaded; the mappability link only turns filtering on.
+genome:
+  build: chr21slice
+  link: ""
+  mappability: "provided-by-test"
