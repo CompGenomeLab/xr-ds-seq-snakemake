@@ -4,6 +4,54 @@ import warnings
 import os
 import subprocess
 
+################### Simulation Modes ###########################################
+
+# Simulation modes. "input" draws simulated reads from the sample's input
+# (genomic DNA-seq) reads; "genome" draws them from the reference genome. A
+# sample may ask for both. Outputs of the "genome" mode carry a "_noinput"
+# suffix after "_sim"; outputs of the "input" mode keep the plain "_sim" name.
+SIM_MODES = {"input": "", "genome": "_noinput"}
+
+def setSimulationModes(metadata):
+
+    """
+    Fills in simulation:modes for every sample and checks it. Configs without
+    "modes" get the mode implied by the old behaviour: "input" if an input
+    block is given, "genome" otherwise.
+    """
+
+    for sample, value in metadata.items():
+        sim = value.setdefault("simulation", {"enabled": False})
+        sim.setdefault("enabled", False)
+
+        if "modes" not in sim:
+            sim["modes"] = ["input"] if "input" in sim else ["genome"]
+        elif isinstance(sim["modes"], str):
+            sim["modes"] = [sim["modes"]]
+
+        unknown = [m for m in sim["modes"] if m not in SIM_MODES]
+        if unknown:
+            raise ValueError(
+                f"Sample '{sample}': unknown simulation mode(s) {unknown}. "
+                f"Allowed modes: {list(SIM_MODES)}.")
+        if not sim["modes"]:
+            raise ValueError(
+                f"Sample '{sample}': simulation:modes is empty.")
+        if "input" in sim["modes"] and "input" not in sim:
+            raise ValueError(
+                f"Sample '{sample}': simulation mode 'input' needs a "
+                "simulation:input block with 'name' and 'layout'.")
+
+setSimulationModes(config["meta"])
+
+def simSuffixes(sample_meta):
+
+    """
+    File name suffixes (after "_sim") of the simulations a sample asks for.
+    """
+
+    return [SIM_MODES[m] for m in sample_meta["simulation"]["modes"]]
+
 ################### Helper Functions ###########################################
 
 def getMethodParams(wildcards, metadata, parameter, XR, DS):
@@ -30,7 +78,7 @@ def getPossibleInputNames(metadata):
 
     input_list = []
     for sample in metadata.keys():
-        if "input" in metadata[sample]["simulation"]:
+        if "input" in metadata[sample]["simulation"]["modes"]:
             input_list.append(metadata[sample]["simulation"]["input"]["name"])
 
     return input_list
@@ -106,11 +154,11 @@ def input4rule(wildcards, metadata, rule, filtered=False, build=config["genome"]
 
     elif rule == "simulation_xr" or rule == "simulation_ds":
 
-        if "input" in metadata[wildcards.samples]["simulation"]:
-            input_name = metadata[wildcards.samples]["simulation"]["input"]["name"]    
-            return f"results/input/{input_name}/{input_name}_{build}.fasta"      
+        if wildcards.sim == SIM_MODES["input"]:
+            input_name = metadata[wildcards.samples]["simulation"]["input"]["name"]
+            return f"results/input/{input_name}/{input_name}_{build}.fasta"
         else:
-            return f"resources/ref_genomes/{build}/genome_{build}.ron" 
+            return f"resources/ref_genomes/{build}/genome_{build}.ron"
 
 def getMotif(sample, product):
 
@@ -213,12 +261,14 @@ def allInput(build, metadata):
         inputList.append(f"{sdir}/{sprefix}_minus.bw")
 
         if simulation:
-            inputList.append(f"{sdir}/{sprefix}_sim_nucleotideTable.pdf")
-            inputList.append(f"{sdir}/{sprefix}_sim_dinucleotideTable.pdf")
-            inputList.append(f"{sdir}/{sprefix}_sim_plus.bed")
-            inputList.append(f"{sdir}/{sprefix}_sim_minus.bed")
-            inputList.append(f"{sdir}/{sprefix}_sim_plus.bw")
-            inputList.append(f"{sdir}/{sprefix}_sim_minus.bw")
+            for suffix in simSuffixes(metadata[sample]):
+                simprefix = f"{sprefix}_sim{suffix}"
+                inputList.append(f"{sdir}/{simprefix}_nucleotideTable.pdf")
+                inputList.append(f"{sdir}/{simprefix}_dinucleotideTable.pdf")
+                inputList.append(f"{sdir}/{simprefix}_plus.bed")
+                inputList.append(f"{sdir}/{simprefix}_minus.bed")
+                inputList.append(f"{sdir}/{simprefix}_plus.bw")
+                inputList.append(f"{sdir}/{simprefix}_minus.bw")
     
     # if len(metadata.keys()) > 1:
 

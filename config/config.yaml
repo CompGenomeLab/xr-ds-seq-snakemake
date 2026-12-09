@@ -6,6 +6,7 @@ meta:
     product: "CPD"
     simulation:
       enabled: True
+      modes: ["input", "genome"]
       input: 
         name: "SRR5461463"
         layout: "paired"

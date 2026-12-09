@@ -85,15 +85,17 @@ rule nucleotide_table_after_filt:
         """
 
 rule nucleotide_table_ds_sim:
+    wildcard_constraints:
+        sim="|_noinput",
     input:
-        "results/{method}/{samples}/{samples}_{build}_ds_sim.fa",
+        "results/{method}/{samples}/{samples}_{build}_ds_sim{sim}.fa",
     output:
-        dinuc="results/{method}/{samples}/{samples}_{build}_DS_sim_dinucleotideTable.txt",
-        nuc="results/{method}/{samples}/{samples}_{build}_DS_sim_nucleotideTable.txt",
+        dinuc="results/{method}/{samples}/{samples}_{build}_DS_sim{sim}_dinucleotideTable.txt",
+        nuc="results/{method}/{samples}/{samples}_{build}_DS_sim{sim}_nucleotideTable.txt",
     log:
-        "logs/rule/nucleotide_table_ds_sim/{samples}_{build}_{method}.log",
+        "logs/rule/nucleotide_table_ds_sim/{samples}_{build}_{method}{sim}.log",
     benchmark:
-        "logs/rule/nucleotide_table_ds_sim/{samples}_{build}_{method}.benchmark.txt",
+        "logs/rule/nucleotide_table_ds_sim/{samples}_{build}_{method}{sim}.benchmark.txt",
     shell:  
         """
         (echo "`date -R`: Calculating dinucleotide abundance table..." &&
@@ -116,16 +118,18 @@ rule nucleotide_table_ds_sim:
         """
 
 rule nucleotide_table_xr_sim:
+    wildcard_constraints:
+        sim="|_noinput",
     input:
-        "results/{method}/{samples}/{samples}_{build}_xr_sim.fa",
+        "results/{method}/{samples}/{samples}_{build}_xr_sim{sim}.fa",
     output:
-        dinuc="results/{method}/{samples}/{samples}_{build}_XR_sim_dinucleotideTable.txt",
-        nuc="results/{method}/{samples}/{samples}_{build}_XR_sim_nucleotideTable.txt",
-        filt="results/{method}/{samples}/{samples}_{build}_XR_sim_filt.fa",
+        dinuc="results/{method}/{samples}/{samples}_{build}_XR_sim{sim}_dinucleotideTable.txt",
+        nuc="results/{method}/{samples}/{samples}_{build}_XR_sim{sim}_nucleotideTable.txt",
+        filt="results/{method}/{samples}/{samples}_{build}_XR_sim{sim}_filt.fa",
     log:
-        "logs/rule/nucleotide_table_xr_sim/{samples}_{build}_{method}.log",
+        "logs/rule/nucleotide_table_xr_sim/{samples}_{build}_{method}{sim}.log",
     benchmark:
-        "logs/rule/nucleotide_table_xr_sim/{samples}_{build}_{method}.benchmark.txt",
+        "logs/rule/nucleotide_table_xr_sim/{samples}_{build}_{method}{sim}.benchmark.txt",
     shell:  
         """
         len="$(awk 'BEGIN{{RS=">";ORS=""}}{{print length($2)"\\n"}}' {input} | sort | uniq -c | sort -k1,1n | tail -1 | awk '{{print $2}}')"
@@ -230,21 +234,23 @@ rule plot_nuc_after_filt:
         """
 
 rule plot_nuc_sim:
+    wildcard_constraints:
+        sim="|_noinput",
     input:
-        dinuc="results/{method}/{samples}/{samples}_{build}_{method}_sim_dinucleotideTable.txt",
-        nuc="results/{method}/{samples}/{samples}_{build}_{method}_sim_nucleotideTable.txt",
+        dinuc="results/{method}/{samples}/{samples}_{build}_{method}_sim{sim}_dinucleotideTable.txt",
+        nuc="results/{method}/{samples}/{samples}_{build}_{method}_sim{sim}_nucleotideTable.txt",
     output:
-        dinuc=report("results/processed_files/{samples}_{build}_{method}_sim_dinucleotideTable.pdf", 
+        dinuc=report("results/processed_files/{samples}_{build}_{method}_sim{sim}_dinucleotideTable.pdf", 
                     category="Nucleotide Content"),
-        nuc=report("results/processed_files/{samples}_{build}_{method}_sim_nucleotideTable.pdf", 
+        nuc=report("results/processed_files/{samples}_{build}_{method}_sim{sim}_nucleotideTable.pdf", 
                     category="Nucleotide Content"),
     params:
         motif=lambda w: getDinuc(w.samples, config["meta"][w.samples]["product"]),
-        name="{samples}_{build}_{method}_sim",
+        name="{samples}_{build}_{method}_sim{sim}",
     log:
-        "logs/rule/plot_nuc_sim/{samples}_{build}_{method}.log",
+        "logs/rule/plot_nuc_sim/{samples}_{build}_{method}{sim}.log",
     benchmark:
-        "logs/rule/plot_nuc_sim/{samples}_{build}_{method}.benchmark.txt",
+        "logs/rule/plot_nuc_sim/{samples}_{build}_{method}{sim}.benchmark.txt",
     conda:
         "../envs/plot_nuc.yaml"
     shell:  

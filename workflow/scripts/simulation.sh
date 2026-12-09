@@ -1,12 +1,17 @@
 #!/usr/bin/env bash
 
-set -e 
+set -e
 
-( echo "`date -R`: Converting $1 to fasta format..." &&
+# Genome and input modes can run at the same time on the same BED, so each
+# mode gets its own temporary fasta instead of sharing one file.
+if [[ "$3" == *.ron ]]; then mode="genome"; else mode="input"; fi
+tmp_fa="${1%.bed}_${mode}.fa"
+
+( echo "`date -R`: Converting $1 to fasta format (${mode} mode)..." &&
 bedtools getfasta \
 -fi $2 \
 -bed $1 \
--fo $1.fa \
+-fo $tmp_fa \
 -s &&
 echo "`date -R`: Success! $1 is converted." || 
 { echo "`date -R`: Process failed..."; exit 1; }  ) > $7 2>&1
@@ -18,14 +23,14 @@ then
 
     ( echo "`date -R`: Simulating reads according to reference genome..." &&
     boquila \
-    --fasta $1.fa \
+    --fasta $tmp_fa \
     --bed $5 \
     --ref $2 \
     --seed 1 \
     --kmer 2 \
     --regions $3 \
     > $6 &&
-    { echo "`date -R`: Success! Simulation is done."; rm $1.fa; } || 
+    { echo "`date -R`: Success! Simulation is done."; rm $tmp_fa; } || 
     { echo "`date -R`: Process failed..."; rm $5; rm $6; exit 1; } ) >> $7 2>&1
 
 else
@@ -34,13 +39,13 @@ else
 
     ( echo "`date -R`: Simulating reads with input file..." &&
     boquila \
-    --fasta $1.fa \
+    --fasta $tmp_fa \
     --inseqFasta \
     --inseq $3 \
     --seed 1 \
     --kmer 2 \
     > $6 &&
-    { echo "`date -R`: Success! Simulation is done."; rm $1.fa; }  || 
+    { echo "`date -R`: Success! Simulation is done."; rm $tmp_fa; }  || 
     { echo "`date -R`: Process failed..."; rm $6; exit 1; }  ) >> $7 2>&1
 
     ( echo "`date -R`: Aligning fasta file..." &&

@@ -86,15 +86,17 @@ rule sep_strands:
         """
 
 rule sep_strands_sim:
+    wildcard_constraints:
+        sim="|_noinput",
     input:
-       "results/{method}/{samples}/{samples}_{build}_{method}_sim.bed",
+       "results/{method}/{samples}/{samples}_{build}_{method}_sim{sim}.bed",
     output:
-        plus="results/processed_files/{samples}_{build}_{method}_sim_plus.bed",
-        minus="results/processed_files/{samples}_{build}_{method}_sim_minus.bed",
+        plus="results/processed_files/{samples}_{build}_{method}_sim{sim}_plus.bed",
+        minus="results/processed_files/{samples}_{build}_{method}_sim{sim}_minus.bed",
     log:
-        "logs/rule/sep_strands_sim/{samples}_{build}_{method}.log",
+        "logs/rule/sep_strands_sim/{samples}_{build}_{method}{sim}.log",
     benchmark:
-        "logs/rule/sep_strands_sim/{samples}_{build}_{method}.benchmark.txt",
+        "logs/rule/sep_strands_sim/{samples}_{build}_{method}{sim}.benchmark.txt",
     shell:  
         """
         (echo "`date -R`: Separating plus stranded reads..." &&
@@ -405,19 +407,21 @@ rule genomecov_xr:
         """
 
 rule genomecov_sim:
+    wildcard_constraints:
+        sim="|_noinput",
     input:
-        p_bed="results/processed_files/{samples}_{build}_{method}_sim_plus.bed",
-        m_bed="results/processed_files/{samples}_{build}_{method}_sim_minus.bed",
+        p_bed="results/processed_files/{samples}_{build}_{method}_sim{sim}_plus.bed",
+        m_bed="results/processed_files/{samples}_{build}_{method}_sim{sim}_minus.bed",
         ref_genome=rules.genome_indexing.output,
     output:
-        plus=temp("results/{method}/{samples}/{samples}_{build}_{method}_sim_plus.bdg"),
-        minus=temp("results/{method}/{samples}/{samples}_{build}_{method}_sim_minus.bdg"),
+        plus=temp("results/{method}/{samples}/{samples}_{build}_{method}_sim{sim}_plus.bdg"),
+        minus=temp("results/{method}/{samples}/{samples}_{build}_{method}_sim{sim}_minus.bdg"),
     params:
         read=lambda w, input: mappedReads(input[0], input[1]),
     log:
-        "logs/rule/genomecov_sim/{samples}_{build}_{method}.log",
+        "logs/rule/genomecov_sim/{samples}_{build}_{method}{sim}.log",
     benchmark:
-        "logs/rule/genomecov_sim/{samples}_{build}_{method}.benchmark.txt",
+        "logs/rule/genomecov_sim/{samples}_{build}_{method}{sim}.benchmark.txt",
     conda:
         "../envs/preprocess.yaml"
     shell:  
@@ -468,16 +472,19 @@ rule bedGraphToBigWig:
         """
     
 rule bedGraphToBigWig_sim:
+    wildcard_constraints:
+        sim="|_noinput",
+        strand="plus|minus",
     input:
-        bdg="results/{method}/{samples}/{samples}_{build}_{method}_sim_{strand}.bdg",
+        bdg="results/{method}/{samples}/{samples}_{build}_{method}_sim{sim}_{strand}.bdg",
         index=rules.genome_indexing.output,
     output:
-        sort=temp("results/{method}/{samples}/{samples}_{build}_{method}_sim_resorted_{strand}.bdg"),
-        bw="results/processed_files/{samples}_{build}_{method}_sim_{strand}.bw", 
+        sort=temp("results/{method}/{samples}/{samples}_{build}_{method}_sim{sim}_resorted_{strand}.bdg"),
+        bw="results/processed_files/{samples}_{build}_{method}_sim{sim}_{strand}.bw", 
     log:
-        "logs/rule/bedGraphToBigWig_sim/{samples}_{build}_{method}_{strand}.log",
+        "logs/rule/bedGraphToBigWig_sim/{samples}_{build}_{method}{sim}_{strand}.log",
     benchmark:
-        "logs/rule/bedGraphToBigWig_sim/{samples}_{build}_{method}_{strand}.benchmark.txt",
+        "logs/rule/bedGraphToBigWig_sim/{samples}_{build}_{method}{sim}_{strand}.benchmark.txt",
     conda:
         "../envs/bedGraphToBigWig.yaml"
     shell:  

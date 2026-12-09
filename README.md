@@ -178,8 +178,20 @@ genome:
         your sample via [boquila](https://github.com/CompGenomeLab/boquila). 
         If not, False should be provided.
 
-        - `input`: If simulation will be done without an input file, `input` 
-                parameter and its subparameters should be removed.
+        - `modes`: Which simulations to run, as a list. One or both of:
+
+            - `"input"`: simulate reads from the input file given in `input`.
+                Outputs are named `..._sim_*` (e.g. `..._XR_sim_plus.bw`).
+            - `"genome"`: simulate reads from the reference genome, no input
+                file needed. Outputs carry a `_noinput` suffix after `_sim`
+                (e.g. `..._XR_sim_noinput_plus.bw`).
+
+            Example: `modes: ["input", "genome"]` runs both. If `modes` is
+            omitted, it is `["input"]` when an `input` block is given and
+            `["genome"]` otherwise. Listing `"input"` without an `input` block
+            stops the workflow with an error.
+
+        - `input`: Required only when `modes` contains `"input"`.
                 Contains `name` and `layout` parameters:
         
             - `name`: Simulation can be either done using the reference genome 
