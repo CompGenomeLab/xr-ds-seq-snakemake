@@ -35,6 +35,8 @@ rule nucleotide_table:
         "logs/rule/nucleotide_table/{samples}_{build}_{method}.log",
     benchmark:
         "logs/rule/nucleotide_table/{samples}_{build}_{method}.benchmark.txt",
+    conda:
+        "../envs/utils.yaml"
     shell:  
         """
         (echo "`date -R`: Calculating dinucleotide abundance table..." &&
@@ -68,6 +70,8 @@ rule nucleotide_table_after_filt:
         "logs/rule/nucleotide_table_after_filt/{samples}_{build}_{method}.log",
     benchmark:
         "logs/rule/nucleotide_table_after_filt/{samples}_{build}_{method}.benchmark.txt",
+    conda:
+        "../envs/utils.yaml"
     shell:  
         """
         (echo "`date -R`: Calculating dinucleotide abundance table..." &&
@@ -101,6 +105,8 @@ rule nucleotide_table_ds_sim:
         "logs/rule/nucleotide_table_ds_sim/{samples}_{build}_{method}.log",
     benchmark:
         "logs/rule/nucleotide_table_ds_sim/{samples}_{build}_{method}.benchmark.txt",
+    conda:
+        "../envs/utils.yaml"
     shell:  
         """
         (echo "`date -R`: Calculating dinucleotide abundance table..." &&
@@ -135,6 +141,8 @@ rule nucleotide_table_xr_sim:
         "logs/rule/nucleotide_table_xr_sim/{samples}_{build}_{method}.log",
     benchmark:
         "logs/rule/nucleotide_table_xr_sim/{samples}_{build}_{method}.benchmark.txt",
+    conda:
+        "../envs/utils.yaml"
     shell:  
         """
         len="$(awk 'BEGIN{{RS=">";ORS=""}}{{print length($2)"\\n"}}' {input} | sort | uniq -c | sort -k1,1n | tail -1 | awk '{{print $2}}')"

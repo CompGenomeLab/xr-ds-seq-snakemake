@@ -1,3 +1,7 @@
 name: cutadapt
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
 dependencies:
   - bioconda::cutadapt =5.1

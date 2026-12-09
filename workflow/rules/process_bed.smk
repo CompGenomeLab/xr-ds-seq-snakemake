@@ -324,6 +324,8 @@ rule filtbyMotifs:
         "logs/rule/filtbyMotifs/{samples}_{build}_{method}_{strand}.log",
     benchmark:
         "logs/rule/filtbyMotifs/{samples}_{build}_{method}_{strand}.benchmark.txt",
+    conda:
+        "../envs/utils.yaml"
     shell:  
         """
         (echo "`date -R`: Filtering by the given motif..." &&

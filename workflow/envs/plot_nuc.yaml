@@ -1,4 +1,8 @@
 name: plot_nuc
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
 dependencies:
   - conda-forge::r-base ==4.3.3
   - conda-forge::r-argparser ==0.7.2
@@ -6,4 +10,3 @@ dependencies:
   - conda-forge::r-dplyr ==1.1.4
   - conda-forge::r-tidyr ==1.3.1
   - conda-forge::r-logger ==0.4.0
-  

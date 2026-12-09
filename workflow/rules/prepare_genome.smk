@@ -9,6 +9,8 @@ rule genome_download:
         "logs/rule/genome_download/{build}.log",
     benchmark:
         "logs/rule/genome_download/{build}.benchmark.txt",
+    conda:
+        "../envs/utils.yaml"
     shell:
         """
         (echo "`date -R`: Downloading {params.build} genome..." &&
@@ -27,6 +29,8 @@ rule mappability_download:
         "logs/rule/mappability_download/{build}.log",
     benchmark:
         "logs/rule/mappability_download/{build}.benchmark.txt",
+    conda:
+        "../envs/utils.yaml"
     shell:
         """
         (echo "`date -R`: Downloading {wildcards.build} mappability file..." &&
@@ -100,5 +104,7 @@ rule genome_index2ron:
         "logs/rule/genome_index2ron/{build}.log",
     benchmark:
         "logs/rule/genome_index2ron/{build}.benchmark.txt",
+    conda:
+        "../envs/utils.yaml"
     shell:
         "python3 {params.script} -i {input} -o {output} -l {log}"
