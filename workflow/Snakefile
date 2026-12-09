@@ -1,5 +1,9 @@
 #!/bin/env python
 
+from snakemake.utils import min_version
+
+min_version("9.0")
+
 
 #### configuration file ####
 # Skipped automatically when this workflow is imported with the `module`
