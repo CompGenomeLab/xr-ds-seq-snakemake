@@ -169,9 +169,14 @@ genome:
         - If a sample has multiple SRR codes, then the code should be provided 
             in the given format: `SRRXXXXXXX:SRRXXXXXXX:SRRXXXXXXX` 
 
-        - If the fastq file is already provided in the `resources/samples/` 
-            directory, workflow will directly use that file. In such a case,
-            you don't have to provide this parameter.
+        - Optional. If it is not given, the raw data must already be in 
+            `resources/samples/`: `{SAMPLE}.fastq.gz` for single-end, 
+            `{SAMPLE}_1.fastq.gz`/`{SAMPLE}_2.fastq.gz` or 
+            `{SAMPLE}_R1.fastq.gz`/`{SAMPLE}_R2.fastq.gz` for paired-end. 
+            If that file is missing, the dry run (`-n`) fails and names it.
+
+        - If the fastq file is already in `resources/samples/`, the workflow 
+            uses it and does not download the SRR codes.
 
     - `method`: Whether the given sample is subjected to 
         XR-seq or Damage-seq experiments. 

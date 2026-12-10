@@ -8,6 +8,15 @@ described only by their tags.
 
 ## [Unreleased]
 
+### Fixed
+
+- A sample without `srr_id` whose fastq was not in `resources/samples/`
+  produced empty fastq files, and the run failed many rules later in
+  `sort_filter`. The SRA download rules now run only for samples with an
+  `srr_id`, so such a sample fails the dry run with a `MissingInputException`
+  that names the file. The download rules also fail on an empty SRR list or
+  an empty output (#3).
+
 ## [1.0.1] - 2026-12-10
 
 ### Fixed

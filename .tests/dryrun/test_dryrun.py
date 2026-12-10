@@ -24,6 +24,7 @@ GENOME = {
 }
 
 SAMPLE = {
+    "srr_id": "SRR0000001",
     "method": "XR",
     "layout": "single",
     "product": "CPD",
@@ -70,6 +71,17 @@ def target(name, method, kind="dinucleotideTable.pdf"):
     p.name for p in (REPO / "config").glob("config*.yaml")
     if p.name != "config_initial.yaml"))
 def test_repository_configs_are_valid(configfile, tmp_path):
+    # Samples without srr_id are read from resources/samples/: stand in empty
+    # files for them, as this test checks the config, not the data.
+    meta = yaml.safe_load((REPO / "config" / configfile).read_text())["meta"]
+    samples = tmp_path / "resources" / "samples"
+    samples.mkdir(parents=True)
+    for name, s in meta.items():
+        if not s.get("srr_id"):
+            paired = s["layout"].lower() == "paired"
+            for suffix in (["_1", "_2"] if paired else [""]):
+                (samples / f"{name}{suffix}.fastq.gz").touch()
+
     result = subprocess.run(
         [sys.executable, "-m", "snakemake", "-s", str(SNAKEFILE),
          "--directory", str(tmp_path),
@@ -161,6 +173,46 @@ def test_mappability_is_optional(tmp_path):
 
     assert result.returncode == 0, result.stderr
     assert "mappability_download" not in result.stdout
+
+
+def test_sample_with_srr_id_is_downloaded(tmp_path):
+    meta = {"se": sample(), "pe": sample(layout="paired", srr_id="SRR1:SRR2")}
+
+    result = dryrun(tmp_path, meta, "resources/samples/se.fastq.gz",
+                    "resources/samples/pe_1.fastq.gz")
+
+    assert result.returncode == 0, result.stderr
+    assert "rule sra_se:" in result.stdout
+    assert "rule sra_pe:" in result.stdout
+
+
+@pytest.mark.parametrize("layout, files", [
+    ("single", ["s.fastq.gz"]),
+    ("paired", ["s_1.fastq.gz", "s_2.fastq.gz"]),
+    ("paired", ["s_R1.fastq.gz", "s_R2.fastq.gz"]),
+], ids=["single", "paired", "paired-R1-R2"])
+def test_local_sample_is_not_downloaded(tmp_path, layout, files):
+    samples = tmp_path / "resources" / "samples"
+    samples.mkdir(parents=True)
+    for f in files:
+        (samples / f).touch()
+
+    result = dryrun(tmp_path, {"s": sample(srr_id=None, layout=layout)})
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "rule sra_" not in result.stdout
+
+
+@pytest.mark.parametrize("layout, missing", [
+    ("single", "resources/samples/s.fastq.gz"),
+    ("paired", "resources/samples/s_R1.fastq.gz"),
+], ids=["single", "paired"])
+def test_local_sample_without_file_is_missing_input(tmp_path, layout, missing):
+    result = dryrun(tmp_path, {"s": sample(srr_id=None, layout=layout)})
+
+    assert result.returncode != 0
+    assert "MissingInputException" in result.stdout + result.stderr
+    assert missing in result.stdout + result.stderr
 
 
 ################### Invalid configs ############################################
