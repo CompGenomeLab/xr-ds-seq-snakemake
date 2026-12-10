@@ -23,18 +23,17 @@ rule fastqc_se:
         tmpdir=lambda w, output: os.path.join(outDir(output.html), w.samples),
     shell:
         """
-        (echo "`date -R`: FastQC..." &&
-        mkdir -p {params.tmpdir} &&
+        exec > {log} 2>&1
+
+        mkdir -p {params.tmpdir}
         fastqc \
         {params.extra} \
         -t {threads} \
         --outdir {params.tmpdir} \
-        {input} &&
-        mv {params.tmpdir}/{wildcards.samples}_fastqc.html {output.html} && 
-        mv {params.tmpdir}/{wildcards.samples}_fastqc.zip {output.zip} &&
-        rmdir {params.tmpdir} && 
-        echo "`date -R`: Success!" || 
-        {{ echo "`date -R`: Process failed..."; exit 1; }}  )  > {log} 2>&1 
+        {input}
+        mv {params.tmpdir}/{wildcards.samples}_fastqc.html {output.html}
+        mv {params.tmpdir}/{wildcards.samples}_fastqc.zip {output.zip}
+        rmdir {params.tmpdir}
         """
 
 
@@ -66,16 +65,15 @@ rule fastqc_pe:
         name="{samples}_{ext}",
     shell:
         """
-        (echo "`date -R`: FastQC..." &&
-        mkdir -p {params.tmpdir} &&
+        exec > {log} 2>&1
+
+        mkdir -p {params.tmpdir}
         fastqc \
         {params.extra} \
         -t {threads} \
         --outdir {params.tmpdir} \
-        {input} &&
-        mv {params.tmpdir}/{params.name}_fastqc.html {output.html} && 
-        mv {params.tmpdir}/{params.name}_fastqc.zip {output.zip} &&
-        rmdir {params.tmpdir} && 
-        echo "`date -R`: Success!" || 
-        {{ echo "`date -R`: Process failed..."; exit 1; }}  )  > {log} 2>&1 
+        {input}
+        mv {params.tmpdir}/{params.name}_fastqc.html {output.html}
+        mv {params.tmpdir}/{params.name}_fastqc.zip {output.zip}
+        rmdir {params.tmpdir}
         """

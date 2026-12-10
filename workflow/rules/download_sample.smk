@@ -46,7 +46,7 @@ rule sra_pe:
         """
 
 
-rule sra_se_input:
+use rule sra_se as sra_se_input with:
     output:
         "resources/input/{samples}.fastq.gz",
     log:
@@ -55,21 +55,13 @@ rule sra_se_input:
         "logs/rule/sra_se_input/{samples}.benchmark.txt"
     wildcard_constraints:
         samples="|".join(getPossibleInputNames(config["meta"])),
-    conda:
-        "../envs/sra.yaml"
-    threads: 6
     params:
         srr="{samples}",
         tmp=lambda w, output: f"{outDir(output[0])}/tmp/{w.samples}",
         script=scriptPath("sra_download.sh"),
-    shell:
-        """
-        bash {params.script} single {params.srr} {params.tmp} \
-        {threads} {output} > {log} 2>&1
-        """
 
 
-rule sra_pe_input:
+use rule sra_pe as sra_pe_input with:
     output:
         read1="resources/input/{samples}_1.fastq.gz",
         read2="resources/input/{samples}_2.fastq.gz",
@@ -79,18 +71,10 @@ rule sra_pe_input:
         "logs/rule/sra_pe_input/{samples}.benchmark.txt"
     wildcard_constraints:
         samples="|".join(getPossibleInputNames(config["meta"])),
-    conda:
-        "../envs/sra.yaml"
-    threads: 6
     params:
         srr="{samples}",
         tmp=lambda w, output: f"{outDir(output.read1)}/tmp/{w.samples}",
         script=scriptPath("sra_download.sh"),
-    shell:
-        """
-        bash {params.script} paired {params.srr} {params.tmp} \
-        {threads} {output.read1} {output.read2} > {log} 2>&1
-        """
 
 
 rule rename_raw:
@@ -112,7 +96,7 @@ rule rename_raw:
         """
 
 
-rule rename_raw_input:
+use rule rename_raw as rename_raw_input with:
     input:
         r1="resources/input/{samples}_R1.fastq.gz",
         r2="resources/input/{samples}_R2.fastq.gz",
@@ -123,9 +107,3 @@ rule rename_raw_input:
         "logs/rule/rename_raw_input/{samples}.log",
     benchmark:
         "logs/rule/rename_raw_input/{samples}.benchmark.txt"
-    shell:
-        """
-        ln -f {input.r1} {output.r1}
-
-        ln -f {input.r2} {output.r2}
-        """

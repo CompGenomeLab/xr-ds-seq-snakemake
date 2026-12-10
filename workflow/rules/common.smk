@@ -210,8 +210,7 @@ def getMethodParams(wildcards, metadata, parameter, XR, DS):
 
     sample_meta = metadata[wildcards.samples]
     method = sample_meta["method"].upper()
-    layout = sample_meta["layout"].lower()
-    lo = "se" if layout == "single" else "pe"
+    lo = layoutSuffix(sample_meta["layout"])
     key = f"{parameter.lower()}_{lo}"
 
     overrides = sample_meta.get("params") or {}
@@ -267,50 +266,76 @@ def getSRR(wildcards, metadata):
     return srr
 
 
-def input4rule(
-    wildcards, metadata, rule_name, filtered=False, build=config["genome"]["build"]
-):
+def layoutSuffix(layout):
     """
-    Retreives the input file/s for given rule.
-
-    Used rules: sort_filter, bed2fasta_input, nucleotide_table,
-                simulation_ds, simulation_xr
+    "se" or "pe", the suffix that files of a single- or paired-end library
+    carry.
     """
 
-    if rule_name == "sort_filter":
+    return "se" if layout.lower() == "single" else "pe"
 
-        layout = metadata[wildcards.samples]["layout"].lower()
-        lo = "se" if layout == "single" else "pe"
-        return f"results/{{method}}/{{samples}}/{{samples}}_{{build}}_{lo}.bed"
 
-    elif rule_name == "bed2fasta_input":
+def sampleBed(wildcards, metadata):
+    """
+    BED file of a sample's mapped reads.
 
-        for sample, value in metadata.items():
-            if "input" in value["simulation"]:
-                if value["simulation"]["input"]["name"] == wildcards.samples:
-                    layout = value["simulation"]["input"]["layout"].lower()
-                    break
+    Used rules: sort_filter
+    """
 
-        lo = "se" if layout == "single" else "pe"
-        return f"results/input/{{samples}}/{{samples}}_{{build}}_{lo}.bed"
+    lo = layoutSuffix(metadata[wildcards.samples]["layout"])
+    return f"results/{{method}}/{{samples}}/{{samples}}_{{build}}_{lo}.bed"
 
-    elif rule_name == "nucleotide_table":
 
-        method = metadata[wildcards.samples]["method"].upper()
-        if method == "XR":
-            ext = "_lengthMode.fa"
-        elif method == "DS":
-            ext = "_sorted_filt_10.fa" if filtered else "_sorted_10.fa"
+def inputBed(wildcards, metadata):
+    """
+    BED file of a simulation input's mapped reads. The input's layout comes
+    from the first sample that names it.
 
-        return f"results/{{method}}/{{samples}}/{{samples}}_{{build}}{ext}"
+    Used rules: bed2fasta_input
+    """
 
-    elif rule_name == "simulation_xr" or rule_name == "simulation_ds":
+    for value in metadata.values():
+        inp = value["simulation"].get("input")
+        if inp and inp["name"] == wildcards.samples:
+            lo = layoutSuffix(inp["layout"])
+            return f"results/input/{{samples}}/{{samples}}_{{build}}_{lo}.bed"
 
-        if "input" in metadata[wildcards.samples]["simulation"]:
-            input_name = metadata[wildcards.samples]["simulation"]["input"]["name"]
-            return f"results/input/{input_name}/{input_name}_{build}.fasta"
-        else:
-            return f"resources/ref_genomes/{build}/genome_{build}.ron"
+    raise ValueError(f"{wildcards.samples} is not the input of any sample")
+
+
+def nucleotideFasta(wildcards, metadata, filtered=False):
+    """
+    FASTA of the reads whose nucleotide content is plotted: XR-seq reads of
+    the most common length, or Damage-seq reads cut to 10 nt (after the
+    motif filter, when filtered is True).
+
+    Used rules: nucleotide_table, nucleotide_table_after_filt
+    """
+
+    method = metadata[wildcards.samples]["method"].upper()
+    if method == "XR":
+        ext = "_lengthMode.fa"
+    else:
+        ext = "_sorted_filt_10.fa" if filtered else "_sorted_10.fa"
+
+    return f"results/{{method}}/{{samples}}/{{samples}}_{{build}}{ext}"
+
+
+def simulationInput(wildcards, metadata):
+    """
+    What the reads of a sample are simulated from: its input's FASTA when the
+    sample names one, otherwise the genome's .ron index.
+
+    Used rules: simulation_ds, simulation_xr
+    """
+
+    build = wildcards.build
+    inp = metadata[wildcards.samples]["simulation"].get("input")
+    if inp:
+        name = inp["name"]
+        return f"results/input/{name}/{name}_{build}.fasta"
+
+    return f"resources/ref_genomes/{build}/genome_{build}.ron"
 
 
 def getMotif(sample, product):

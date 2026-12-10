@@ -4,7 +4,7 @@ rule simulation_ds:
         bed=rules.comb_strands.output,
         genome=rules.genome_download.output,
         bowtie2="resources/ref_genomes/{build}/Bowtie2/genome_{build}.1.bt2",
-        inp_file=lambda w: input4rule(w, config["meta"], "simulation_ds"),
+        inp_file=lambda w: simulationInput(w, config["meta"]),
     output:
         bed=temp("results/{method}/{samples}/{samples}_{build}_DS_sim_raw.bed"),
         fa="results/{method}/{samples}/{samples}_{build}_ds_sim.fa",
@@ -31,12 +31,12 @@ rule simulation_ds:
         """
 
 
-rule simulation_xr:
+use rule simulation_ds as simulation_xr with:
     input:
         bed=rules.sort_filter.output,
         genome=rules.genome_download.output,
         bowtie2="resources/ref_genomes/{build}/Bowtie2/genome_{build}.1.bt2",
-        inp_file=lambda w: input4rule(w, config["meta"], "simulation_xr"),
+        inp_file=lambda w: simulationInput(w, config["meta"]),
     output:
         bed=temp("results/{method}/{samples}/{samples}_{build}_XR_sim_raw.bed"),
         fa="results/{method}/{samples}/{samples}_{build}_xr_sim.fa",
@@ -44,26 +44,9 @@ rule simulation_xr:
         "logs/rule/simulation_xr/{samples}_{build}_{method}.log",
     benchmark:
         "logs/rule/simulation_xr/{samples}_{build}_{method}.benchmark.txt"
-    conda:
-        "../envs/preprocess.yaml"
-    threads: 16
-    params:
-        ref_genome=lambda w, input: bowtie2Prefix(input.bowtie2),
-        script=scriptPath("simulation.sh"),
-    shell:
-        """
-        bash {params.script} \
-        {input.bed} \
-        {input.genome} \
-        {input.inp_file} \
-        {params.ref_genome} \
-        {output.bed} \
-        {output.fa} \
-        {log}
-        """
 
 
-rule filter_sim:
+use rule filter_input as filter_sim with:
     input:
         bed="results/{method}/{samples}/{samples}_{build}_{method}_sim_raw.bed",
         mappability=mappabilityInput,
@@ -73,15 +56,3 @@ rule filter_sim:
         "logs/rule/filter_sim/{samples}_{build}_{method}.log",
     benchmark:
         "logs/rule/filter_sim/{samples}_{build}_{method}.benchmark.txt"
-    conda:
-        "../envs/preprocess.yaml"
-    params:
-        filt=config["filter"],
-        script=scriptPath("filter_bed.sh"),
-    shell:
-        """
-        (echo "`date -R`: Filtering simulated reads by chromosomes and mappability..." &&
-        bash {params.script} {input.bed} {output} {params.filt} "{input.mappability}" &&
-        echo "`date -R`: Success! Simulated reads are filtered." || 
-        {{ echo "`date -R`: Process failed..."; rm -f {output}; exit 1; }} ) > {log} 2>&1
-        """

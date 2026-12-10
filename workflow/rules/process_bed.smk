@@ -1,7 +1,7 @@
 
 rule sort_filter:
     input:
-        bed=lambda w: input4rule(w, config["meta"], "sort_filter"),
+        bed=lambda w: sampleBed(w, config["meta"]),
         mappability=mappabilityInput,
     output:
         "results/{method}/{samples}/{samples}_{build}_sorted_chr.bed",
@@ -16,11 +16,10 @@ rule sort_filter:
         script=scriptPath("filter_bed.sh"),
     shell:
         """
-        (echo "`date -R`: Sorting and filtering bed file by chromosomes and mappability..." &&
+        exec > {log} 2>&1
+
         sort -T "$(dirname {output})" -k1,1 -k2,2n -k3,3n {input.bed} |
-        bash {params.script} /dev/stdin {output} {params.filt} "{input.mappability}" &&
-        echo "`date -R`: Success! Bed file is filtered." || 
-        {{ echo "`date -R`: Process failed..."; rm -f {output}; exit 1; }} ) > {log} 2>&1
+        bash {params.script} /dev/stdin {output} {params.filt} "{input.mappability}"
         """
 
 
@@ -35,14 +34,13 @@ rule length_distribution:
         "logs/rule/length_distribution/{samples}_{build}_{method}.benchmark.txt"
     shell:
         """
-        (echo "`date -R`: Calculating the read length distribution..." &&
+        exec > {log} 2>&1
+
         awk '{{print $3-$2}}' {input} |
         sort -T "$(dirname {output})" -k1,1n |
         uniq -c |
         sed 's/\\s\\s*/ /g' |
-        awk '{{print $2"\\t"$1}}' > {output} &&
-        echo "`date -R`: Success! Length distribution is calculated." || 
-        {{ echo "`date -R`: Process failed..."; rm {output}; exit 1; }}  ) > {log} 2>&1
+        awk '{{print $2"\\t"$1}}' > {output}
         """
 
 
@@ -58,14 +56,13 @@ rule length_mode:
         "logs/rule/length_mode/{samples}_{build}_{method}.benchmark.txt"
     shell:
         """
-        length="$(awk -v m=0 '{{if(m<$2){{m=$2;l=$1}}}}END{{print l}}' \
-        {input.ld})" 
+        exec > {log} 2>&1
 
-        (echo "`date -R`: Filtering the reads by the lengths..." &&
+        length="$(awk -v m=0 '{{if(m<$2){{m=$2;l=$1}}}}END{{print l}}' \
+        {input.ld})"
+
         awk -v num="$length" '{{ if ($3-$2 == num) {{ print }} }}' {input.bed} \
-        > {output} &&
-        echo "`date -R`: Success! Reads are filtered." || 
-        {{ echo "`date -R`: Process failed..."; rm {output}; exit 1; }}  ) > {log} 2>&1
+        > {output}
         """
 
 
@@ -81,19 +78,15 @@ rule sep_strands:
         "logs/rule/sep_strands/{samples}_{build}_{method}.benchmark.txt"
     shell:
         """
-        (echo "`date -R`: Separating plus stranded reads..." &&
-        awk '{{if($6=="+"){{print}}}}' {input} > {output.plus} &&
-        echo "`date -R`: Success! Reads are separated." || 
-        {{ echo "`date -R`: Process failed..."; rm {output.plus}; exit 1; }}  )  > {log} 2>&1
+        exec > {log} 2>&1
 
-        (echo "`date -R`: Separating minus stranded reads..." &&
-        awk '{{if($6=="-"){{print}}}}' {input} > {output.minus} &&
-        echo "`date -R`: Success! Reads are separated." || 
-        {{ echo "`date -R`: Process failed..."; rm {output.minus}; exit 1; }}  )  >> {log} 2>&1
+        awk '{{if($6=="+"){{print}}}}' {input} > {output.plus}
+
+        awk '{{if($6=="-"){{print}}}}' {input} > {output.minus}
         """
 
 
-rule sep_strands_sim:
+use rule sep_strands as sep_strands_sim with:
     input:
         "results/{method}/{samples}/{samples}_{build}_{method}_sim.bed",
     output:
@@ -103,18 +96,6 @@ rule sep_strands_sim:
         "logs/rule/sep_strands_sim/{samples}_{build}_{method}.log",
     benchmark:
         "logs/rule/sep_strands_sim/{samples}_{build}_{method}.benchmark.txt"
-    shell:
-        """
-        (echo "`date -R`: Separating plus stranded reads..." &&
-        awk '{{if($6=="+"){{print}}}}' {input} > {output.plus} &&
-        echo "`date -R`: Success! Reads are separated." || 
-        {{ echo "`date -R`: Process failed..."; rm {output.plus}; exit 1; }}  )  > {log} 2>&1
-
-        (echo "`date -R`: Separating minus stranded reads..." &&
-        awk '{{if($6=="-"){{print}}}}' {input} > {output.minus} &&
-        echo "`date -R`: Success! Reads are separated." || 
-        {{ echo "`date -R`: Process failed..."; rm {output.minus}; exit 1; }}  )  >> {log} 2>&1
-        """
 
 
 rule reposition:
@@ -133,7 +114,8 @@ rule reposition:
         "../envs/preprocess.yaml"
     shell:
         """
-        (echo "`date -R`: Centering {input.plus} at damage site..." &&
+        exec > {log} 2>&1
+
         bedtools flank \
         -i {input.plus} \
         -g {input.index} \
@@ -144,11 +126,8 @@ rule reposition:
         -l 0 \
         -r 4 |
         awk '{{ if ($3-$2 == 10) {{ print }} }}' \
-        > {output.plus} &&
-        echo "`date -R`: Success!" || 
-        {{ echo "`date -R`: Process failed..."; rm {output.plus}; exit 1; }}  ) > {log} 2>&1
+        > {output.plus}
 
-        (echo "`date -R`: Centering {input.minus} at damage site..." &&
         bedtools flank \
         -i {input.minus} \
         -g {input.index} \
@@ -159,9 +138,7 @@ rule reposition:
         -l 4 \
         -r 0 |
         awk '{{ if ($3-$2 == 10) {{ print }} }}' \
-        > {output.minus} &&
-        echo "`date -R`: Success!" || 
-        {{ echo "`date -R`: Process failed..."; rm {output.minus}; exit 1; }}  ) >> {log} 2>&1
+        > {output.minus}
         """
 
 
@@ -183,37 +160,27 @@ rule bed2fasta_ds:
         "../envs/preprocess.yaml"
     shell:
         """
-        (echo "`date -R`: Combine files..." &&
-        cat {input.plus} {input.minus} > {output.bed} &&
-        echo "`date -R`: Success! Files are combined." || 
-        {{ echo "`date -R`: Process failed..."; exit 1; }}  ) > {log} 2>&1
-        
-        (echo "`date -R`: Converting {output.bed} to fasta format..." &&
+        exec > {log} 2>&1
+
+        cat {input.plus} {input.minus} > {output.bed}
+
         bedtools getfasta \
         -fi {input.genome} \
         -bed {output.bed} \
         -fo {output.comb} \
-        -s &&
-        echo "`date -R`: Success! {output.bed} is converted." || 
-        {{ echo "`date -R`: Process failed..."; exit 1; }}  ) >> {log} 2>&1
+        -s
 
-        (echo "`date -R`: Converting {input.plus} to fasta format..." &&
         bedtools getfasta \
         -fi {input.genome} \
         -bed {input.plus} \
         -fo {output.plus} \
-        -s &&
-        echo "`date -R`: Success! {input.plus} is converted." || 
-        {{ echo "`date -R`: Process failed..."; exit 1; }}  ) >> {log} 2>&1
+        -s
 
-        (echo "`date -R`: Converting {input.minus} to fasta format..." &&
         bedtools getfasta \
         -fi {input.genome} \
         -bed {input.minus} \
         -fo {output.minus} \
-        -s &&
-        echo "`date -R`: Success! {input.minus} is converted." || 
-        {{ echo "`date -R`: Process failed..."; exit 1; }}  ) >> {log} 2>&1
+        -s
         """
 
 
@@ -231,20 +198,19 @@ rule bed2fasta_xr:
         "../envs/preprocess.yaml"
     shell:
         """
-        (echo "`date -R`: Converting {input.bed} to fasta format..." &&
+        exec > {log} 2>&1
+
         bedtools getfasta \
         -fi {input.genome} \
         -bed {input.bed} \
         -fo {output} \
-        -s &&
-        echo "`date -R`: Success! {input.bed} is converted." || 
-        {{ echo "`date -R`: Process failed..."; rm {output}; exit 1; }}  ) > {log} 2>&1
+        -s
         """
 
 
 rule filter_input:
     input:
-        bed=lambda w: input4rule(w, config["meta"], "bed2fasta_input"),
+        bed=lambda w: inputBed(w, config["meta"]),
         mappability=mappabilityInput,
     output:
         "results/input/{samples}/{samples}_{build}_filt.bed",
@@ -259,14 +225,13 @@ rule filter_input:
         script=scriptPath("filter_bed.sh"),
     shell:
         """
-        (echo "`date -R`: Filtering input reads by chromosomes and mappability..." &&
-        bash {params.script} {input.bed} {output} {params.filt} "{input.mappability}" &&
-        echo "`date -R`: Success! Input reads are filtered." || 
-        {{ echo "`date -R`: Process failed..."; rm -f {output}; exit 1; }} ) > {log} 2>&1
+        exec > {log} 2>&1
+
+        bash {params.script} {input.bed} {output} {params.filt} "{input.mappability}"
         """
 
 
-rule bed2fasta_input:
+use rule bed2fasta_xr as bed2fasta_input with:
     input:
         bed=rules.filter_input.output,
         genome=rules.genome_download.output,
@@ -276,19 +241,6 @@ rule bed2fasta_input:
         "logs/rule/bed2fasta_input/{samples}_{build}.log",
     benchmark:
         "logs/rule/bed2fasta_input/{samples}_{build}.benchmark.txt"
-    conda:
-        "../envs/preprocess.yaml"
-    shell:
-        """
-        (echo "`date -R`: Converting {input.bed} to fasta format..." &&
-        bedtools getfasta \
-        -fi {input.genome} \
-        -bed {input.bed} \
-        -fo {output} \
-        -s &&
-        echo "`date -R`: Success! {input.bed} is converted." || 
-        {{ echo "`date -R`: Process failed..."; rm {output}; exit 1; }}  ) > {log} 2>&1
-        """
 
 
 rule bed2fasta_ds_after_filt:
@@ -307,19 +259,15 @@ rule bed2fasta_ds_after_filt:
         "../envs/preprocess.yaml"
     shell:
         """
-        (echo "`date -R`: Combine files..." &&
-        cat {input.plus} {input.minus} > {output.bed} &&
-        echo "`date -R`: Success! Files are combined." || 
-        {{ echo "`date -R`: Process failed..."; exit 1; }}  ) > {log} 2>&1
-        
-        (echo "`date -R`: Converting {output.bed} to fasta format..." &&
+        exec > {log} 2>&1
+
+        cat {input.plus} {input.minus} > {output.bed}
+
         bedtools getfasta \
         -fi {input.genome} \
         -bed {output.bed} \
         -fo {output.comb} \
-        -s &&
-        echo "`date -R`: Success! {output.bed} is converted." || 
-        {{ echo "`date -R`: Process failed..."; exit 1; }}  ) >> {log} 2>&1
+        -s
         """
 
 
@@ -339,13 +287,12 @@ rule filtbyMotifs:
         script=scriptPath("fa2bedByChoosingReadMotifs.py"),
     shell:
         """
-        (echo "`date -R`: Filtering by the given motif..." &&
+        exec > {log} 2>&1
+
         python3 {params.script} \
         -i {input} \
         -o {output} \
-        -r {params.motif} &&
-        echo "`date -R`: Success! Filtering is done." ||
-        {{ echo "`date -R`: Process failed..."; rm {output}; exit 1; }}  ) > {log} 2>&1
+        -r {params.motif}
         """
 
 
@@ -361,10 +308,9 @@ rule comb_strands:
         "logs/rule/comb_strands/{samples}_{build}_{method}.benchmark.txt"
     shell:
         """
-        (echo "`date -R`: Combine files..." &&
-        cat {input.plus} {input.minus} > {output} &&
-        echo "`date -R`: Success! Files are combined." || 
-        {{ echo "`date -R`: Process failed..."; exit 1; }}  ) > {log} 2>&1
+        exec > {log} 2>&1
+
+        cat {input.plus} {input.minus} > {output}
         """
 
 
@@ -386,29 +332,25 @@ rule genomecov_ds:
         read=lambda w, input: mappedReads(input[0], input[1]),
     shell:
         """
-        (echo "`date -R`: Calculating genome coverage of {input.p_bed}..." &&
+        exec > {log} 2>&1
+
         bedtools genomecov \
         -i {input.p_bed} \
         -g {input.ref_genome} \
         -bg \
         -scale $(echo {params.read} | awk '{{print 1000000/$1}}') \
-        > {output.plus} &&
-        echo "`date -R`: Success! Genome coverage is calculated." || 
-        {{ echo "`date -R`: Process failed..."; rm {output}; exit 1; }}  ) > {log} 2>&1
+        > {output.plus}
 
-        (echo "`date -R`: Calculating genome coverage of {input.m_bed}..." &&
         bedtools genomecov \
         -i {input.m_bed} \
         -g {input.ref_genome} \
         -bg \
         -scale $(echo {params.read} | awk '{{print 1000000/$1}}') \
-        > {output.minus} &&
-        echo "`date -R`: Success! Genome coverage is calculated." || 
-        {{ echo "`date -R`: Process failed..."; rm {output}; exit 1; }}  ) >> {log} 2>&1
+        > {output.minus}
         """
 
 
-rule genomecov_xr:
+use rule genomecov_ds as genomecov_xr with:
     input:
         p_bed="results/{method}/{samples}/{samples}_{build}_sorted_plus.bed",
         m_bed="results/{method}/{samples}/{samples}_{build}_sorted_minus.bed",
@@ -420,32 +362,6 @@ rule genomecov_xr:
         "logs/rule/genomecov_xr/{samples}_{build}_{method}.log",
     benchmark:
         "logs/rule/genomecov_xr/{samples}_{build}_{method}.benchmark.txt"
-    conda:
-        "../envs/preprocess.yaml"
-    params:
-        read=lambda w, input: mappedReads(input[0], input[1]),
-    shell:
-        """
-        (echo "`date -R`: Calculating genome coverage of {input.p_bed}..." &&
-        bedtools genomecov \
-        -i {input.p_bed} \
-        -g {input.ref_genome} \
-        -bg \
-        -scale $(echo {params.read} | awk '{{print 1000000/$1}}') \
-        > {output.plus} &&
-        echo "`date -R`: Success! Genome coverage is calculated." || 
-        {{ echo "`date -R`: Process failed..."; rm {output.plus}; exit 1; }}  ) > {log} 2>&1
-
-        (echo "`date -R`: Calculating genome coverage of {input.m_bed}..." &&
-        bedtools genomecov \
-        -i {input.m_bed} \
-        -g {input.ref_genome} \
-        -bg \
-        -scale $(echo {params.read} | awk '{{print 1000000/$1}}') \
-        > {output.minus} &&
-        echo "`date -R`: Success! Genome coverage is calculated." || 
-        {{ echo "`date -R`: Process failed..."; rm {output.minus}; exit 1; }}  ) >> {log} 2>&1
-        """
 
 
 rule genomecov_sim:
@@ -468,27 +384,23 @@ rule genomecov_sim:
         read=lambda w, input: mappedReads(input[0], input[1]),
     shell:
         """
-        (echo "`date -R`: Calculating genome coverage of {input.p_bed}..." &&
+        exec > {log} 2>&1
+
         sort -T "$(dirname {output.plus})" -k1,1 -k2,2n -k3,3n {input.p_bed} |
         bedtools genomecov \
         -i - \
         -g {input.ref_genome} \
         -bg \
         -scale $(echo {params.read} | awk '{{print 1000000/$1}}') \
-        > {output.plus} &&
-        echo "`date -R`: Success! Genome coverage is calculated." || 
-        {{ echo "`date -R`: Process failed..."; rm {output.plus}; exit 1; }}  ) > {log} 2>&1
+        > {output.plus}
 
-        (echo "`date -R`: Calculating genome coverage of {input.m_bed}..." &&
         sort -T "$(dirname {output.minus})" -k1,1 -k2,2n -k3,3n {input.m_bed} |
         bedtools genomecov \
         -i - \
         -g {input.ref_genome} \
         -bg \
         -scale $(echo {params.read} | awk '{{print 1000000/$1}}') \
-        > {output.minus} &&
-        echo "`date -R`: Success! Genome coverage is calculated." || 
-        {{ echo "`date -R`: Process failed..."; rm {output.minus}; exit 1; }}  ) >> {log} 2>&1
+        > {output.minus}
         """
 
 
@@ -509,15 +421,14 @@ rule bedGraphToBigWig:
         "../envs/bedGraphToBigWig.yaml"
     shell:
         """
-        (echo "`date -R`: Converting bedGraph to bigWig..." &&
-        LC_COLLATE=C sort -T "$(dirname {output.sort})" -k1,1 -k2,2n {input.bdg} > {output.sort} &&
-        bedGraphToBigWig {output.sort} {input.index} {output.bw} &&
-        echo "`date -R`: Success! Conversion is done." || 
-        {{ echo "`date -R`: Process failed..."; rm {output}; exit 1; }}  ) > {log} 2>&1
+        exec > {log} 2>&1
+
+        LC_COLLATE=C sort -T "$(dirname {output.sort})" -k1,1 -k2,2n {input.bdg} > {output.sort}
+        bedGraphToBigWig {output.sort} {input.index} {output.bw}
         """
 
 
-rule bedGraphToBigWig_sim:
+use rule bedGraphToBigWig as bedGraphToBigWig_sim with:
     input:
         bdg="results/{method}/{samples}/{samples}_{build}_{method}_sim_{strand}.bdg",
         index=rules.genome_indexing.output,
@@ -530,16 +441,6 @@ rule bedGraphToBigWig_sim:
         "logs/rule/bedGraphToBigWig_sim/{samples}_{build}_{method}_{strand}.log",
     benchmark:
         "logs/rule/bedGraphToBigWig_sim/{samples}_{build}_{method}_{strand}.benchmark.txt"
-    conda:
-        "../envs/bedGraphToBigWig.yaml"
-    shell:
-        """
-        (echo "`date -R`: Converting bedGraph to bigWig..." &&
-        LC_COLLATE=C sort -T "$(dirname {output.sort})" -k1,1 -k2,2n {input.bdg} > {output.sort} &&
-        bedGraphToBigWig {output.sort} {input.index} {output.bw} &&
-        echo "`date -R`: Success! Conversion is done." || 
-        {{ echo "`date -R`: Process failed..."; rm {output}; exit 1; }}  ) > {log} 2>&1
-        """
 
 
 rule copy_bed_ds:
@@ -555,19 +456,15 @@ rule copy_bed_ds:
         "logs/rule/copy_bed_ds/{samples}_{build}.benchmark.txt"
     shell:
         """
-        (echo "`date -R`: Copy plus stranded reads..." &&
-        cp {input.plus} {output.plus} &&
-        echo "`date -R`: Success!" || 
-        {{ echo "`date -R`: Process failed..."; rm {output.plus}; exit 1; }}  )  > {log} 2>&1
+        exec > {log} 2>&1
 
-        (echo "`date -R`: Copy minus stranded reads..." &&
-        cp {input.minus} {output.minus} &&
-        echo "`date -R`: Success!" || 
-        {{ echo "`date -R`: Process failed..."; rm {output.minus}; exit 1; }}  )  >> {log} 2>&1
+        cp {input.plus} {output.plus}
+
+        cp {input.minus} {output.minus}
         """
 
 
-rule copy_bed_xr:
+use rule copy_bed_ds as copy_bed_xr with:
     input:
         plus="results/XR/{samples}/{samples}_{build}_sorted_plus.bed",
         minus="results/XR/{samples}/{samples}_{build}_sorted_minus.bed",
@@ -578,15 +475,3 @@ rule copy_bed_xr:
         "logs/rule/copy_bed_xr/{samples}_{build}.log",
     benchmark:
         "logs/rule/copy_bed_xr/{samples}_{build}.benchmark.txt"
-    shell:
-        """
-        (echo "`date -R`: Copy plus stranded reads..." &&
-        cp {input.plus} {output.plus} &&
-        echo "`date -R`: Success!" || 
-        {{ echo "`date -R`: Process failed..."; rm {output.plus}; exit 1; }}  )  > {log} 2>&1
-
-        (echo "`date -R`: Copy minus stranded reads..." &&
-        cp {input.minus} {output.minus} &&
-        echo "`date -R`: Success!" || 
-        {{ echo "`date -R`: Process failed..."; rm {output.minus}; exit 1; }}  )  >> {log} 2>&1
-        """
