@@ -7,7 +7,7 @@ rule sra_se:
     benchmark:
         "logs/rule/sra_se/{samples}.benchmark.txt"
     wildcard_constraints:
-        samples="|".join([x for x in config["meta"].keys()]),
+        samples=getSRRSamples(config["meta"]),
     conda:
         "../envs/sra.yaml"
     threads: 6
@@ -24,6 +24,11 @@ rule sra_se:
 
         srrList=$(echo {params.srr} | tr ":" "\\n")
         echo $srrList >> {log}
+
+        if [ -z "$srrList" ]; then
+            echo "`date -R`: No SRR id given..." >> {log}
+            exit 1
+        fi
 
         for srr in $srrList; do
             (echo "`date -R`: Downloading $srr files..." &&
@@ -43,6 +48,7 @@ rule sra_se:
 
         (echo "`date -R`: Zipping srr file..." &&
         gzip {params.outdir}/{params.name}.fastq &&
+        [ -n "$(zcat {output} | head -c 1)" ] &&
         echo "`date -R`: Zipping is successful!" || 
         {{ echo "`date -R`: Process failed..."; rm {output}; exit 1; }} ) \
         >> {log} 2>&1
@@ -58,7 +64,7 @@ rule sra_pe:
     benchmark:
         "logs/rule/sra_pe/{samples}.benchmark.txt"
     wildcard_constraints:
-        samples="|".join([x for x in config["meta"].keys()]),
+        samples=getSRRSamples(config["meta"]),
     conda:
         "../envs/sra.yaml"
     threads: 6
@@ -77,6 +83,11 @@ rule sra_pe:
 
         srrList=$(echo {params.srr} | tr ":" "\\n")
         echo $srrList >> {log}
+
+        if [ -z "$srrList" ]; then
+            echo "`date -R`: No SRR id given..." >> {log}
+            exit 1
+        fi
 
         for srr in $srrList; do
             (echo "`date -R`: Downloading $srr files..." &&
@@ -100,8 +111,10 @@ rule sra_pe:
         (echo "`date -R`: Zipping srr file..." &&
         gzip {params.outdir}/{params.name}_1.fastq &&
         gzip {params.outdir}/{params.name}_2.fastq &&
+        [ -n "$(zcat {output.read1} | head -c 1)" ] &&
+        [ -n "$(zcat {output.read2} | head -c 1)" ] &&
         echo "`date -R`: Zipping is successful!" || 
-        {{ echo "`date -R`: Process failed..."; exit 1; }}  ) \
+        {{ echo "`date -R`: Process failed..."; rm -f {output}; exit 1; }}  ) \
         >> {log} 2>&1
         """
 
@@ -149,6 +162,7 @@ rule sra_se_input:
 
         (echo "`date -R`: Zipping srr file..." &&
         gzip {params.outdir}/{params.name}.fastq &&
+        [ -n "$(zcat {output} | head -c 1)" ] &&
         echo "`date -R`: Zipping is successful!" || 
         {{ echo "`date -R`: Process failed..."; rm {output}; exit 1; }} ) \
         >> {log} 2>&1
@@ -202,8 +216,10 @@ rule sra_pe_input:
         (echo "`date -R`: Zipping srr file..." &&
         gzip {params.outdir}/{params.name}_1.fastq &&
         gzip {params.outdir}/{params.name}_2.fastq &&
+        [ -n "$(zcat {output.read1} | head -c 1)" ] &&
+        [ -n "$(zcat {output.read2} | head -c 1)" ] &&
         echo "`date -R`: Zipping is successful!" || 
-        {{ echo "`date -R`: Process failed..."; exit 1; }}  ) \
+        {{ echo "`date -R`: Process failed..."; rm -f {output}; exit 1; }}  ) \
         >> {log} 2>&1
         """
 

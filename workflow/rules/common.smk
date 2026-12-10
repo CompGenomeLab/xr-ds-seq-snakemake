@@ -236,17 +236,35 @@ def getPossibleInputNames(metadata):
     return input_list
 
 
-def getSRR(wildcards, metadata):
+def getSRRSamples(metadata):
     """
-    Gets the SRR id if there is one.
+    Regex of the samples that have an srr_id, for wildcard_constraints.
+
+    Samples without one must be supplied in resources/samples/, so no
+    download rule may produce their fastq. "(?!)" never matches, for a
+    config in which no sample has an srr_id.
 
     Used rules: sra_se, sra_pe
     """
 
-    if "srr_id" in metadata[wildcards.samples]:
-        return metadata[wildcards.samples]["srr_id"]
-    else:
-        return " "
+    samples = [s for s, m in metadata.items() if m.get("srr_id")]
+    return "|".join(samples) if samples else "(?!)"
+
+
+def getSRR(wildcards, metadata):
+    """
+    Gets the SRR id of the sample.
+
+    Used rules: sra_se, sra_pe
+    """
+
+    srr = metadata[wildcards.samples].get("srr_id")
+    if not srr:
+        raise ValueError(
+            f"{wildcards.samples}: no srr_id; provide "
+            f"resources/samples/{wildcards.samples}*.fastq.gz"
+        )
+    return srr
 
 
 def input4rule(
