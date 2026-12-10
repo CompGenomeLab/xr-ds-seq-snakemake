@@ -29,7 +29,7 @@ rule plot_length:
 
 rule nucleotide_table:
     input:
-        lambda w: input4rule(w, config["meta"], "nucleotide_table"),
+        lambda w: nucleotideFasta(w, config["meta"]),
     output:
         dinuc="results/{method}/{samples}/{samples}_{build}_sorted_dinucleotideTable.txt",
         nuc="results/{method}/{samples}/{samples}_{build}_sorted_nucleotideTable.txt",
@@ -65,7 +65,7 @@ rule nucleotide_table:
 
 rule nucleotide_table_after_filt:
     input:
-        lambda w: input4rule(w, config["meta"], "nucleotide_table", filtered=True),
+        lambda w: nucleotideFasta(w, config["meta"], filtered=True),
     output:
         dinuc="results/{method}/{samples}/{samples}_{build}_sorted_filt_dinucleotideTable.txt",
         nuc="results/{method}/{samples}/{samples}_{build}_sorted_filt_nucleotideTable.txt",

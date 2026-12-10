@@ -4,7 +4,7 @@ rule simulation_ds:
         bed=rules.comb_strands.output,
         genome=rules.genome_download.output,
         bowtie2="resources/ref_genomes/{build}/Bowtie2/genome_{build}.1.bt2",
-        inp_file=lambda w: input4rule(w, config["meta"], "simulation_ds"),
+        inp_file=lambda w: simulationInput(w, config["meta"]),
     output:
         bed=temp("results/{method}/{samples}/{samples}_{build}_DS_sim_raw.bed"),
         fa="results/{method}/{samples}/{samples}_{build}_ds_sim.fa",
@@ -36,7 +36,7 @@ rule simulation_xr:
         bed=rules.sort_filter.output,
         genome=rules.genome_download.output,
         bowtie2="resources/ref_genomes/{build}/Bowtie2/genome_{build}.1.bt2",
-        inp_file=lambda w: input4rule(w, config["meta"], "simulation_xr"),
+        inp_file=lambda w: simulationInput(w, config["meta"]),
     output:
         bed=temp("results/{method}/{samples}/{samples}_{build}_XR_sim_raw.bed"),
         fa="results/{method}/{samples}/{samples}_{build}_xr_sim.fa",

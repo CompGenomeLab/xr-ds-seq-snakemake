@@ -1,7 +1,7 @@
 
 rule sort_filter:
     input:
-        bed=lambda w: input4rule(w, config["meta"], "sort_filter"),
+        bed=lambda w: sampleBed(w, config["meta"]),
         mappability=mappabilityInput,
     output:
         "results/{method}/{samples}/{samples}_{build}_sorted_chr.bed",
@@ -244,7 +244,7 @@ rule bed2fasta_xr:
 
 rule filter_input:
     input:
-        bed=lambda w: input4rule(w, config["meta"], "bed2fasta_input"),
+        bed=lambda w: inputBed(w, config["meta"]),
         mappability=mappabilityInput,
     output:
         "results/input/{samples}/{samples}_{build}_filt.bed",
