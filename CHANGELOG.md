@@ -8,6 +8,8 @@ described only by their tags.
 
 ## [Unreleased]
 
+## [1.1] - 2026-12-10
+
 ### Fixed
 
 - A sample without `srr_id` whose fastq was not in `resources/samples/`
@@ -30,7 +32,16 @@ described only by their tags.
   once) straight into the output, instead of single-threaded `gzip` on an
   extra uncompressed copy, which took about 4 of 5.5 hours for a 149 M
   read-pair run. The reads written are unchanged. The `sra` env adds
-  `pigz`, so the container image is rebuilt at the next release (#4).
+  `pigz`; the container image is `:v1.1` (#4).
+- Rule logs no longer have the dated "Success!"/"Process failed..." lines;
+  they hold only the tools' own output. Shell steps run plain commands in
+  Snakemake's strict mode instead of hand-written error handling, so any
+  failing command fails the job. `simulation.sh` also removes its
+  intermediate files when it fails.
+- Rules that repeated another rule's commands (the `_input`, `_sim`,
+  `_after_filt` and `_pe`/`_xr` variants) now reuse it with
+  `use rule ... with:`. Rule names, file paths and results are unchanged:
+  the integration test's results match v1.0 exactly.
 
 ### Removed
 
@@ -125,6 +136,7 @@ Changes since v0.9.
   search notebooks, `report/`, and the old generated rule tests.
 - `workflow/envs/user-settings.mkfg`; sra-tools needs no configuration file.
 
-[Unreleased]: https://github.com/CompGenomeLab/xr-ds-seq-snakemake/compare/v1.0.1...dev
+[Unreleased]: https://github.com/CompGenomeLab/xr-ds-seq-snakemake/compare/v1.1...dev
+[1.1]: https://github.com/CompGenomeLab/xr-ds-seq-snakemake/compare/v1.0.1...v1.1
 [1.0.1]: https://github.com/CompGenomeLab/xr-ds-seq-snakemake/compare/v1.0...v1.0.1
 [1.0]: https://github.com/CompGenomeLab/xr-ds-seq-snakemake/compare/v0.9...v1.0
