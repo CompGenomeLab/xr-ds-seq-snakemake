@@ -31,7 +31,7 @@ rule simulation_ds:
         """
 
 
-rule simulation_xr:
+use rule simulation_ds as simulation_xr with:
     input:
         bed=rules.sort_filter.output,
         genome=rules.genome_download.output,
@@ -44,26 +44,9 @@ rule simulation_xr:
         "logs/rule/simulation_xr/{samples}_{build}_{method}.log",
     benchmark:
         "logs/rule/simulation_xr/{samples}_{build}_{method}.benchmark.txt"
-    conda:
-        "../envs/preprocess.yaml"
-    threads: 16
-    params:
-        ref_genome=lambda w, input: bowtie2Prefix(input.bowtie2),
-        script=scriptPath("simulation.sh"),
-    shell:
-        """
-        bash {params.script} \
-        {input.bed} \
-        {input.genome} \
-        {input.inp_file} \
-        {params.ref_genome} \
-        {output.bed} \
-        {output.fa} \
-        {log}
-        """
 
 
-rule filter_sim:
+use rule filter_input as filter_sim with:
     input:
         bed="results/{method}/{samples}/{samples}_{build}_{method}_sim_raw.bed",
         mappability=mappabilityInput,
@@ -73,14 +56,3 @@ rule filter_sim:
         "logs/rule/filter_sim/{samples}_{build}_{method}.log",
     benchmark:
         "logs/rule/filter_sim/{samples}_{build}_{method}.benchmark.txt"
-    conda:
-        "../envs/preprocess.yaml"
-    params:
-        filt=config["filter"],
-        script=scriptPath("filter_bed.sh"),
-    shell:
-        """
-        exec > {log} 2>&1
-
-        bash {params.script} {input.bed} {output} {params.filt} "{input.mappability}"
-        """

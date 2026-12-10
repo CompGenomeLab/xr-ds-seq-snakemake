@@ -57,7 +57,7 @@ rule nucleotide_table:
         """
 
 
-rule nucleotide_table_after_filt:
+use rule nucleotide_table as nucleotide_table_after_filt with:
     input:
         lambda w: nucleotideFasta(w, config["meta"], filtered=True),
     output:
@@ -67,27 +67,9 @@ rule nucleotide_table_after_filt:
         "logs/rule/nucleotide_table_after_filt/{samples}_{build}_{method}.log",
     benchmark:
         "logs/rule/nucleotide_table_after_filt/{samples}_{build}_{method}.benchmark.txt"
-    conda:
-        "../envs/utils.yaml"
-    params:
-        script=scriptPath("fa2kmerAbundanceTable.py"),
-    shell:
-        """
-        exec > {log} 2>&1
-
-        python3 {params.script} \
-        -i {input} \
-        -k 2 \
-        -o {output.dinuc}
-
-        python3 {params.script} \
-        -i {input} \
-        -k 1 \
-        -o {output.nuc}
-        """
 
 
-rule nucleotide_table_ds_sim:
+use rule nucleotide_table as nucleotide_table_ds_sim with:
     input:
         "results/{method}/{samples}/{samples}_{build}_ds_sim.fa",
     output:
@@ -97,24 +79,6 @@ rule nucleotide_table_ds_sim:
         "logs/rule/nucleotide_table_ds_sim/{samples}_{build}_{method}.log",
     benchmark:
         "logs/rule/nucleotide_table_ds_sim/{samples}_{build}_{method}.benchmark.txt"
-    conda:
-        "../envs/utils.yaml"
-    params:
-        script=scriptPath("fa2kmerAbundanceTable.py"),
-    shell:
-        """
-        exec > {log} 2>&1
-
-        python3 {params.script} \
-        -i {input} \
-        -k 2 \
-        -o {output.dinuc}
-
-        python3 {params.script} \
-        -i {input} \
-        -k 1 \
-        -o {output.nuc}
-        """
 
 
 rule nucleotide_table_xr_sim:
@@ -198,7 +162,7 @@ rule plot_nuc:
         """
 
 
-rule plot_nuc_after_filt:
+use rule plot_nuc as plot_nuc_after_filt with:
     input:
         dinuc=rules.nucleotide_table_after_filt.output.dinuc,
         nuc=rules.nucleotide_table_after_filt.output.nuc,
@@ -217,32 +181,13 @@ rule plot_nuc_after_filt:
         "logs/rule/plot_nuc_after_filt/{samples}_{build}_{method}.log",
     benchmark:
         "logs/rule/plot_nuc_after_filt/{samples}_{build}_{method}.benchmark.txt"
-    conda:
-        "../envs/plot_nuc.yaml"
     params:
         motif=lambda w: getDinuc(w.samples, config["meta"][w.samples]["product"]),
         name="{samples}_{build}_{method}_filt",
         script=scriptPath("nucleotidePlot.r"),
-    shell:
-        """
-        Rscript {params.script} \
-        -i {input.dinuc} \
-        -k 2 \
-        -s {params.name} \
-        -f {params.motif} \
-        -o {output.dinuc} \
-        -l {log}
-
-        Rscript {params.script} \
-        -i {input.nuc} \
-        -k 1 \
-        -s {params.name} \
-        -o {output.nuc} \
-        -l {log}
-        """
 
 
-rule plot_nuc_sim:
+use rule plot_nuc as plot_nuc_sim with:
     input:
         dinuc="results/{method}/{samples}/{samples}_{build}_{method}_sim_dinucleotideTable.txt",
         nuc="results/{method}/{samples}/{samples}_{build}_{method}_sim_nucleotideTable.txt",
@@ -261,26 +206,7 @@ rule plot_nuc_sim:
         "logs/rule/plot_nuc_sim/{samples}_{build}_{method}.log",
     benchmark:
         "logs/rule/plot_nuc_sim/{samples}_{build}_{method}.benchmark.txt"
-    conda:
-        "../envs/plot_nuc.yaml"
     params:
         motif=lambda w: getDinuc(w.samples, config["meta"][w.samples]["product"]),
         name="{samples}_{build}_{method}_sim",
         script=scriptPath("nucleotidePlot.r"),
-    shell:
-        """
-        Rscript {params.script} \
-        -i {input.dinuc} \
-        -k 2 \
-        -s {params.name} \
-        -f {params.motif} \
-        -o {output.dinuc} \
-        -l {log}
-
-        Rscript {params.script} \
-        -i {input.nuc} \
-        -k 1 \
-        -s {params.name} \
-        -o {output.nuc} \
-        -l {log}
-        """

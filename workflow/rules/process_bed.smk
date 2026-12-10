@@ -86,7 +86,7 @@ rule sep_strands:
         """
 
 
-rule sep_strands_sim:
+use rule sep_strands as sep_strands_sim with:
     input:
         "results/{method}/{samples}/{samples}_{build}_{method}_sim.bed",
     output:
@@ -96,14 +96,6 @@ rule sep_strands_sim:
         "logs/rule/sep_strands_sim/{samples}_{build}_{method}.log",
     benchmark:
         "logs/rule/sep_strands_sim/{samples}_{build}_{method}.benchmark.txt"
-    shell:
-        """
-        exec > {log} 2>&1
-
-        awk '{{if($6=="+"){{print}}}}' {input} > {output.plus}
-
-        awk '{{if($6=="-"){{print}}}}' {input} > {output.minus}
-        """
 
 
 rule reposition:
@@ -239,7 +231,7 @@ rule filter_input:
         """
 
 
-rule bed2fasta_input:
+use rule bed2fasta_xr as bed2fasta_input with:
     input:
         bed=rules.filter_input.output,
         genome=rules.genome_download.output,
@@ -249,18 +241,6 @@ rule bed2fasta_input:
         "logs/rule/bed2fasta_input/{samples}_{build}.log",
     benchmark:
         "logs/rule/bed2fasta_input/{samples}_{build}.benchmark.txt"
-    conda:
-        "../envs/preprocess.yaml"
-    shell:
-        """
-        exec > {log} 2>&1
-
-        bedtools getfasta \
-        -fi {input.genome} \
-        -bed {input.bed} \
-        -fo {output} \
-        -s
-        """
 
 
 rule bed2fasta_ds_after_filt:
@@ -370,7 +350,7 @@ rule genomecov_ds:
         """
 
 
-rule genomecov_xr:
+use rule genomecov_ds as genomecov_xr with:
     input:
         p_bed="results/{method}/{samples}/{samples}_{build}_sorted_plus.bed",
         m_bed="results/{method}/{samples}/{samples}_{build}_sorted_minus.bed",
@@ -382,28 +362,6 @@ rule genomecov_xr:
         "logs/rule/genomecov_xr/{samples}_{build}_{method}.log",
     benchmark:
         "logs/rule/genomecov_xr/{samples}_{build}_{method}.benchmark.txt"
-    conda:
-        "../envs/preprocess.yaml"
-    params:
-        read=lambda w, input: mappedReads(input[0], input[1]),
-    shell:
-        """
-        exec > {log} 2>&1
-
-        bedtools genomecov \
-        -i {input.p_bed} \
-        -g {input.ref_genome} \
-        -bg \
-        -scale $(echo {params.read} | awk '{{print 1000000/$1}}') \
-        > {output.plus}
-
-        bedtools genomecov \
-        -i {input.m_bed} \
-        -g {input.ref_genome} \
-        -bg \
-        -scale $(echo {params.read} | awk '{{print 1000000/$1}}') \
-        > {output.minus}
-        """
 
 
 rule genomecov_sim:
@@ -470,7 +428,7 @@ rule bedGraphToBigWig:
         """
 
 
-rule bedGraphToBigWig_sim:
+use rule bedGraphToBigWig as bedGraphToBigWig_sim with:
     input:
         bdg="results/{method}/{samples}/{samples}_{build}_{method}_sim_{strand}.bdg",
         index=rules.genome_indexing.output,
@@ -483,15 +441,6 @@ rule bedGraphToBigWig_sim:
         "logs/rule/bedGraphToBigWig_sim/{samples}_{build}_{method}_{strand}.log",
     benchmark:
         "logs/rule/bedGraphToBigWig_sim/{samples}_{build}_{method}_{strand}.benchmark.txt"
-    conda:
-        "../envs/bedGraphToBigWig.yaml"
-    shell:
-        """
-        exec > {log} 2>&1
-
-        LC_COLLATE=C sort -T "$(dirname {output.sort})" -k1,1 -k2,2n {input.bdg} > {output.sort}
-        bedGraphToBigWig {output.sort} {input.index} {output.bw}
-        """
 
 
 rule copy_bed_ds:
@@ -515,7 +464,7 @@ rule copy_bed_ds:
         """
 
 
-rule copy_bed_xr:
+use rule copy_bed_ds as copy_bed_xr with:
     input:
         plus="results/XR/{samples}/{samples}_{build}_sorted_plus.bed",
         minus="results/XR/{samples}/{samples}_{build}_sorted_minus.bed",
@@ -526,11 +475,3 @@ rule copy_bed_xr:
         "logs/rule/copy_bed_xr/{samples}_{build}.log",
     benchmark:
         "logs/rule/copy_bed_xr/{samples}_{build}.benchmark.txt"
-    shell:
-        """
-        exec > {log} 2>&1
-
-        cp {input.plus} {output.plus}
-
-        cp {input.minus} {output.minus}
-        """
