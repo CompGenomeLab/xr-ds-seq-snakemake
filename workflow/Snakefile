@@ -15,7 +15,7 @@ configfile: "config/config.yaml"
 
 # Image with every conda environment of the workflow, built from Dockerfile
 # when a release tag is pushed. Its tag must match the release.
-containerized: "docker://ghcr.io/compgenomelab/xr-ds-seq-snakemake:v1.0"
+containerized: "docker://ghcr.io/compgenomelab/xr-ds-seq-snakemake:v1.0.1"
 
 
 include: "rules/common.smk"
