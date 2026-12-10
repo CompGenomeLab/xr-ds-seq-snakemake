@@ -25,15 +25,14 @@ rule cutadapt_se:
         ),
     shell:
         """
-        (echo "`date -R`: Trimming adapters..." &&
+        exec > {log} 2>&1
+
         cutadapt \
         -j {threads} \
         {params.adapters} \
         {params.extra} \
         -o {output.fastq} {input} \
-        > {output.qc} &&
-        echo "`date -R`: Success!" || 
-        {{ echo "`date -R`: Process failed..."; exit 1; }}  )  > {log} 2>&1
+        > {output.qc}
         """
 
 
@@ -65,7 +64,8 @@ rule cutadapt_pe:
         ),
     shell:
         """
-        (echo "`date -R`: Trimming adapters for paired-end..." &&
+        exec > {log} 2>&1
+
         cutadapt \
         -j {threads} \
         {params.adapters} \
@@ -73,9 +73,7 @@ rule cutadapt_pe:
         -o {output.fastq1} \
         -p {output.fastq2} \
         {input} \
-        > {output.qc} &&
-        echo "`date -R`: Success!" || 
-        {{ echo "`date -R`: Process failed..."; exit 1; }}  )  > {log} 2>&1
+        > {output.qc}
         """
 
 
@@ -102,19 +100,15 @@ rule bowtie2_se:
         extra="--seed 1 --reorder --rg-id {samples} --rg SM:{samples} --rg PL:ILLUMINA",
     shell:
         """
-        (echo "`date -R`: Aligning fastq file..." &&
+        exec > {log} 2>&1
+
         bowtie2 \
         --threads {threads} \
         {params.extra} \
         -x {params.ref_genome} \
-        -U {input.sample[0]} -S {output.sam} &&
-        echo "`date -R`: Success! Alignment is done." || 
-        {{ echo "`date -R`: Process failed..."; exit 1; }}  )  > {log} 2>&1
+        -U {input.sample[0]} -S {output.sam}
 
-        (echo "`date -R`: Converting sam to bam..." &&
-        samtools view -Sbh -o {output.bam} {output.sam} &&
-        echo "`date -R`: Success! Conversion is done." || 
-        {{ echo "`date -R`: Process failed..."; rm {output.bam}; exit 1; }}  )  >> {log} 2>&1
+        samtools view -Sbh -o {output.bam} {output.sam}
         """
 
 
@@ -141,19 +135,15 @@ rule bowtie2_pe:
         extra="-X 1000 --seed 1 --reorder --rg-id {samples} --rg SM:{samples} --rg PL:ILLUMINA",
     shell:
         """
-        (echo "`date -R`: Aligning fastq files..." &&
+        exec > {log} 2>&1
+
         bowtie2 \
         --threads {threads} \
         {params.extra} \
         -x {params.ref_genome} \
-        -1 {input.sample[0]} -2 {input.sample[1]} -S {output.sam} &&
-        echo "`date -R`: Success! Alignment is done." || 
-        {{ echo "`date -R`: Process failed..."; exit 1; }}  )  > {log} 2>&1
+        -1 {input.sample[0]} -2 {input.sample[1]} -S {output.sam}
 
-        (echo "`date -R`: Converting sam to bam..." &&
-        samtools view -Sb -o {output.bam} {output.sam} &&
-        echo "`date -R`: Success! Conversion is done." || 
-        {{ echo "`date -R`: Process failed..."; rm {output.bam}; exit 1; }}  )  >> {log} 2>&1
+        samtools view -Sb -o {output.bam} {output.sam}
         """
 
 
@@ -180,19 +170,15 @@ rule bowtie2_se_input:
         extra="--seed 1 --reorder",
     shell:
         """
-        (echo "`date -R`: Aligning fastq file..." &&
+        exec > {log} 2>&1
+
         bowtie2 \
         --threads {threads} \
         {params.extra} \
         -x {params.ref_genome} \
-        -U {input.sample[0]} -S {output.sam} &&
-        echo "`date -R`: Success! Alignment is done." || 
-        {{ echo "`date -R`: Process failed..."; exit 1; }}  )  > {log} 2>&1
+        -U {input.sample[0]} -S {output.sam}
 
-        (echo "`date -R`: Converting sam to bam..." &&
-        samtools view -Sbh -o {output.bam} {output.sam} &&
-        echo "`date -R`: Success! Conversion is done." || 
-        {{ echo "`date -R`: Process failed..."; rm {output.bam}; exit 1; }}  )  >> {log} 2>&1
+        samtools view -Sbh -o {output.bam} {output.sam}
         """
 
 
@@ -222,19 +208,15 @@ rule bowtie2_pe_input:
         extra="-X 1000 --seed 1 --reorder",
     shell:
         """
-        (echo "`date -R`: Aligning fastq files..." &&
+        exec > {log} 2>&1
+
         bowtie2 \
         --threads {threads} \
         {params.extra} \
         -x {params.ref_genome} \
-        -1 {input.sample[0]} -2 {input.sample[1]} -S {output.sam} &&
-        echo "`date -R`: Success! Alignment is done." || 
-        {{ echo "`date -R`: Process failed..."; exit 1; }}  )  > {log} 2>&1
+        -1 {input.sample[0]} -2 {input.sample[1]} -S {output.sam}
 
-        (echo "`date -R`: Converting sam to bam..." &&
-        samtools view -Sb -o {output.bam} {output.sam} &&
-        echo "`date -R`: Success! Conversion is done." || 
-        {{ echo "`date -R`: Process failed..."; rm {output.bam}; exit 1; }}  )  >> {log} 2>&1
+        samtools view -Sb -o {output.bam} {output.sam}
         """
 
 
@@ -259,16 +241,12 @@ rule sort_rmPG_se:
         tmpdir=lambda w, output: outDir(output[0]) + "/",
     shell:
         """
-        (echo "`date -R`: Parsing the headers..." &&
-        samtools view -H {input} | grep -v "^@PG" > {output.header} &&
-        echo "`date -R`: Success!" || 
-        {{ echo "`date -R`: Process failed..."; rm {output.header}; exit 1; }}  ) > {log} 2>&1
+        exec > {log} 2>&1
 
-        (echo "`date -R`: Parsing the headers..." &&
-        samtools reheader {output.header} {input} | 
-        samtools sort -o {output.sort} -@ {threads} -T {params.tmpdir} &&
-        echo "`date -R`: Success!" || 
-        {{ echo "`date -R`: Process failed..."; rm {output.sort}; exit 1; }}  ) >> {log} 2>&1
+        samtools view -H {input} | grep -v "^@PG" > {output.header}
+
+        samtools reheader {output.header} {input} |
+        samtools sort -o {output.sort} -@ {threads} -T {params.tmpdir}
         """
 
 
@@ -293,16 +271,12 @@ rule sort_rmPG_pe:
         tmpdir=lambda w, output: outDir(output[0]) + "/",
     shell:
         """
-        (echo "`date -R`: Parsing the headers excluding the @PG headers..." &&
-        samtools view -H {input} | grep -v "^@PG" > {output.header} &&
-        echo "`date -R`: Success!" || 
-        {{ echo "`date -R`: Process failed..."; rm {output.header}; exit 1; }}  ) > {log} 2>&1
+        exec > {log} 2>&1
 
-        (echo "`date -R`: Reheader and sort..." &&
-        samtools reheader {output.header} {input} | 
-        samtools sort -o {output.sort} -@ {threads} -T {params.tmpdir} &&
-        echo "`date -R`: Success!" || 
-        {{ echo "`date -R`: Process failed..."; rm {output.sort}; exit 1; }}  ) >> {log} 2>&1
+        samtools view -H {input} | grep -v "^@PG" > {output.header}
+
+        samtools reheader {output.header} {input} |
+        samtools sort -o {output.sort} -@ {threads} -T {params.tmpdir}
         """
 
 
@@ -321,15 +295,14 @@ rule mark_duplicates_se:
         tmpdir=lambda w, output: outDir(output[0]) + "/",
     shell:
         """
-        (echo "`date -R`: Removing duplicates..." &&
+        exec > {log} 2>&1
+
         picard MarkDuplicates \
         {params.extra} \
         --INPUT {input} \
         --TMP_DIR {params.tmpdir} \
         --OUTPUT {output.bam} \
-        --METRICS_FILE {output.metrics} &&
-        echo "`date -R`: Success!" || 
-        {{ echo "`date -R`: Process failed..."; exit 1; }}  )  > {log} 2>&1
+        --METRICS_FILE {output.metrics}
         """
 
 
@@ -348,15 +321,14 @@ rule mark_duplicates_pe:
         tmpdir=lambda w, output: outDir(output[0]) + "/",
     shell:
         """
-        (echo "`date -R`: Removing duplicates..." &&
+        exec > {log} 2>&1
+
         picard MarkDuplicates \
         {params.extra} \
         --INPUT {input} \
         --TMP_DIR {params.tmpdir} \
         --OUTPUT {output.bam} \
-        --METRICS_FILE {output.metrics} &&
-        echo "`date -R`: Success!" || 
-        {{ echo "`date -R`: Process failed..."; exit 1; }}  )  > {log} 2>&1
+        --METRICS_FILE {output.metrics}
         """
 
 
@@ -381,21 +353,14 @@ rule bam2bed_se:
         tmpdir=lambda w, output: outDir(output[0]) + "/",
     shell:
         """
-        (echo "`date -R`: Sorting (coordinates) bam file..." &&
-        samtools sort {input} -o {output.bam} -@ {threads} -T {params.tmpdir} &&
-        echo "`date -R`: Success! Bam file is sorted." || 
-        {{ echo "`date -R`: Process failed..."; rm {output}; exit 1; }}  ) > {log} 2>&1
+        exec > {log} 2>&1
 
-        (echo "`date -R`: Index bam file..." &&
-        samtools index {output.bam} {output.idx} &&
-        echo "`date -R`: Success! Bam file is sorted." || 
-        {{ echo "`date -R`: Process failed..."; rm {output}; exit 1; }}  ) >> {log} 2>&1
+        samtools sort {input} -o {output.bam} -@ {threads} -T {params.tmpdir}
 
-        (echo "`date -R`: Processing bam file..." && 
+        samtools index {output.bam} {output.idx}
+
         samtools view {params.q_trim} -b {input} |
-        bedtools bamtobed > {output.bed} &&
-        echo "`date -R`: Success! Bam file converted to bed format." || 
-        {{ echo "`date -R`: Process failed..."; rm {output}; exit 1; }}  ) >> {log} 2>&1
+        bedtools bamtobed > {output.bed}
         """
 
 
@@ -421,24 +386,16 @@ rule bam2bed_pe:
         tmpdir=lambda w, output: outDir(output[0]) + "/",
     shell:
         """
-        (echo "`date -R`: Sorting (name) bam file..." &&
+        exec > {log} 2>&1
+
         samtools sort -n {input} -o {output.bam} \
-        -@ {threads} -T {params.tmpdir} &&
-        echo "`date -R`: Success! Bam file is sorted." || 
-        {{ echo "`date -R`: Process failed..."; exit 1; }}  ) > {log} 2>&1
+        -@ {threads} -T {params.tmpdir}
 
-        (echo "`date -R`: Sorting (coordinates) bam file..." &&
         samtools sort {input} -o {output.bam2} \
-        -@ {threads} -T {params.tmpdir} &&
-        echo "`date -R`: Success! Bam file is sorted." || 
-        {{ echo "`date -R`: Process failed..."; exit 1; }}  ) >> {log} 2>&1
+        -@ {threads} -T {params.tmpdir}
 
-        (echo "`date -R`: Index bam file..." &&
-        samtools index {output.bam2} {output.idx} &&
-        echo "`date -R`: Success! Bam file is sorted." || 
-        {{ echo "`date -R`: Process failed..."; exit 1; }}  ) >> {log} 2>&1
+        samtools index {output.bam2} {output.idx}
 
-        (echo "`date -R`: Processing bam file..." &&
         samtools view {params.q_trim} {output.bam} |
         bedtools bamtobed -bedpe -mate1 |
         awk '{{\
@@ -446,9 +403,7 @@ rule bam2bed_pe:
                 print $1"\\t"$2"\\t"$6"\\t"$7"\\t"$8"\\t"$9;\
             else if ($9=="-")\
                 print $1"\\t"$5"\\t"$3"\\t"$7"\\t"$8"\\t"$9;\
-            }}' > {output.bed} &&
-        echo "`date -R`: Success! Bam file converted to bed format." || 
-        {{ echo "`date -R`: Process failed..."; rm {output.bed}; exit 1; }}  ) >> {log} 2>&1
+            }}' > {output.bed}
         """
 
 
@@ -471,21 +426,14 @@ rule bam2bed_se_input:
         tmpdir=lambda w, output: outDir(output[0]) + "/",
     shell:
         """
-        (echo "`date -R`: Sorting (coordinates) bam file..." &&
-        samtools sort {input} -o {output.bam} -@ {threads} -T {params.tmpdir} &&
-        echo "`date -R`: Success! Bam file is sorted." || 
-        {{ echo "`date -R`: Process failed..."; rm {output}; exit 1; }}  ) > {log} 2>&1
+        exec > {log} 2>&1
 
-        (echo "`date -R`: Index bam file..." &&
-        samtools index {output.bam} {output.idx} &&
-        echo "`date -R`: Success! Bam file is sorted." || 
-        {{ echo "`date -R`: Process failed..."; rm {output}; exit 1; }}  ) >> {log} 2>&1
+        samtools sort {input} -o {output.bam} -@ {threads} -T {params.tmpdir}
 
-        (echo "`date -R`: Processing bam file..." && 
+        samtools index {output.bam} {output.idx}
+
         samtools view {params.q_trim} -b {input} |
-        bedtools bamtobed > {output.bed} &&
-        echo "`date -R`: Success! Bam file converted to bed format." || 
-        {{ echo "`date -R`: Process failed..."; rm {output}; exit 1; }}  ) >> {log} 2>&1
+        bedtools bamtobed > {output.bed}
         """
 
 
@@ -509,24 +457,16 @@ rule bam2bed_pe_input:
         tmpdir=lambda w, output: outDir(output[0]) + "/",
     shell:
         """
-        (echo "`date -R`: Sorting (name) bam file..." &&
+        exec > {log} 2>&1
+
         samtools sort -n {input} -o {output.bam} \
-        -@ {threads} -T {params.tmpdir} &&
-        echo "`date -R`: Success! Bam file is sorted." || 
-        {{ echo "`date -R`: Process failed..."; exit 1; }}  ) > {log} 2>&1
+        -@ {threads} -T {params.tmpdir}
 
-        (echo "`date -R`: Sorting (coordinates) bam file..." &&
         samtools sort {input} -o {output.bam2} \
-        -@ {threads} -T {params.tmpdir} &&
-        echo "`date -R`: Success! Bam file is sorted." || 
-        {{ echo "`date -R`: Process failed..."; exit 1; }}  ) >> {log} 2>&1
+        -@ {threads} -T {params.tmpdir}
 
-        (echo "`date -R`: Index bam file..." &&
-        samtools index {output.bam2} {output.idx} &&
-        echo "`date -R`: Success! Bam file is sorted." || 
-        {{ echo "`date -R`: Process failed..."; exit 1; }}  ) >> {log} 2>&1
+        samtools index {output.bam2} {output.idx}
 
-        (echo "`date -R`: Processing bam file..." &&
         samtools view {params.q_trim} {output.bam} |
         bedtools bamtobed -bedpe -mate1 |
         awk '{{\
@@ -534,7 +474,5 @@ rule bam2bed_pe_input:
                 print $1"\\t"$2"\\t"$6"\\t"$7"\\t"$8"\\t"$9;\
             else if ($9=="-")\
                 print $1"\\t"$5"\\t"$3"\\t"$7"\\t"$8"\\t"$9;\
-            }}' > {output.bed} &&
-        echo "`date -R`: Success! Bam file converted to bed format." || 
-        {{ echo "`date -R`: Process failed..."; rm {output.bed}; exit 1; }}  ) >> {log} 2>&1
+            }}' > {output.bed}
         """

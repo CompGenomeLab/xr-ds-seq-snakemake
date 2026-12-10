@@ -13,11 +13,10 @@ rule genome_download:
         build=config["genome"]["build"],
     shell:
         """
-        (echo "`date -R`: Downloading {params.build} genome..." &&
-        wget {params.link} -O {output}.gz &&
-        gunzip {output}.gz &&
-        echo "`date -R`: Success!" || 
-        {{ echo "`date -R`: Process failed..."; exit 1; }} ) > {log} 2>&1
+        exec > {log} 2>&1
+
+        wget {params.link} -O {output}.gz
+        gunzip {output}.gz
         """
 
 
@@ -34,16 +33,15 @@ rule mappability_download:
         link=mappabilityLink(),
     shell:
         """
-        (echo "`date -R`: Downloading {wildcards.build} mappability file..." &&
-        wget {params.link} -O {output}.download &&
+        exec > {log} 2>&1
+        trap 'rm -f {output}.download' EXIT
+
+        wget {params.link} -O {output}.download
         if gzip -t {output}.download 2>/dev/null; then
             gunzip -c {output}.download > {output}
         else
             mv {output}.download {output}
-        fi &&
-        rm -f {output}.download &&
-        echo "`date -R`: Success!" ||
-        {{ echo "`date -R`: Process failed..."; rm -f {output} {output}.download; exit 1; }} ) > {log} 2>&1
+        fi
         """
 
 
@@ -72,13 +70,12 @@ rule genome_build:
         name=lambda w, output: bowtie2Prefix(output[0]),
     shell:
         """
-        (echo "`date -R`: Building indexes..." &&
+        exec > {log} 2>&1
+
         bowtie2-build --threads {threads} \
         {params.extra} \
         {input} \
-        {params.name} &&
-        echo "`date -R`: Success! Indexes are build." || 
-        {{ echo "`date -R`: Process failed..."; exit 1; }}  ) > {log} 2>&1
+        {params.name}
         """
 
 
@@ -95,10 +92,9 @@ rule genome_indexing:
         "../envs/preprocess.yaml"
     shell:
         """
-        (echo "`date -R`: Creating fai file..." &&
-        samtools faidx {input} &&
-        echo "`date -R`: Success!" || 
-        {{ echo "`date -R`: Process failed..."; exit 1; }}  ) > {log} 2>&1
+        exec > {log} 2>&1
+
+        samtools faidx {input}
         """
 
 

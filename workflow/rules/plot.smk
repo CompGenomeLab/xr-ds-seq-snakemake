@@ -43,23 +43,17 @@ rule nucleotide_table:
         script=scriptPath("fa2kmerAbundanceTable.py"),
     shell:
         """
-        (echo "`date -R`: Calculating dinucleotide abundance table..." &&
+        exec > {log} 2>&1
+
         python3 {params.script} \
         -i {input} \
         -k 2 \
-        -o {output.dinuc} &&
-        echo "`date -R`: Success! Dinucleotide abundance table is calculated." ||
-        {{ echo "`date -R`: Dinucleotide abundace table cannot be calculated..."; rm {output.dinuc}; exit 1; }}  ) \
-        > {log} 2>&1
+        -o {output.dinuc}
 
-        (echo "`date -R`: Calculating nucleotide abundance table..." &&
         python3 {params.script} \
         -i {input} \
         -k 1 \
-        -o {output.nuc}  &&
-        echo "`date -R`: Success! Nucleotide abundance table is calculated." ||
-        {{ echo "`date -R`: Nucleotide abundace table cannot be calculated..."; rm {output.nuc}; exit 1; }}  ) \
-        >> {log} 2>&1
+        -o {output.nuc}
         """
 
 
@@ -79,23 +73,17 @@ rule nucleotide_table_after_filt:
         script=scriptPath("fa2kmerAbundanceTable.py"),
     shell:
         """
-        (echo "`date -R`: Calculating dinucleotide abundance table..." &&
+        exec > {log} 2>&1
+
         python3 {params.script} \
         -i {input} \
         -k 2 \
-        -o {output.dinuc} &&
-        echo "`date -R`: Success! Dinucleotide abundance table is calculated." ||
-        {{ echo "`date -R`: Dinucleotide abundace table cannot be calculated..."; rm {output.dinuc}; exit 1; }}  ) \
-        > {log} 2>&1
+        -o {output.dinuc}
 
-        (echo "`date -R`: Calculating nucleotide abundance table..." &&
         python3 {params.script} \
         -i {input} \
         -k 1 \
-        -o {output.nuc}  &&
-        echo "`date -R`: Success! Nucleotide abundance table is calculated." ||
-        {{ echo "`date -R`: Nucleotide abundace table cannot be calculated..."; rm {output.nuc}; exit 1; }}  ) \
-        >> {log} 2>&1
+        -o {output.nuc}
         """
 
 
@@ -115,23 +103,17 @@ rule nucleotide_table_ds_sim:
         script=scriptPath("fa2kmerAbundanceTable.py"),
     shell:
         """
-        (echo "`date -R`: Calculating dinucleotide abundance table..." &&
+        exec > {log} 2>&1
+
         python3 {params.script} \
         -i {input} \
         -k 2 \
-        -o {output.dinuc} &&
-        echo "`date -R`: Success! Dinucleotide abundance table is calculated." ||
-        {{ echo "`date -R`: Dinucleotide abundace table cannot be calculated..."; rm {output.dinuc}; exit 1; }}  ) \
-        > {log} 2>&1
+        -o {output.dinuc}
 
-        (echo "`date -R`: Calculating nucleotide abundance table..." &&
         python3 {params.script} \
         -i {input} \
         -k 1 \
-        -o {output.nuc} &&
-        echo "`date -R`: Success! Nucleotide abundance table is calculated." ||
-        {{ echo "`date -R`: Nucleotide abundace table cannot be calculated..."; rm {output.nuc}; exit 1; }}  ) \
-        >> {log} 2>&1
+        -o {output.nuc}
         """
 
 
@@ -152,33 +134,23 @@ rule nucleotide_table_xr_sim:
         script=scriptPath("fa2kmerAbundanceTable.py"),
     shell:
         """
+        exec > {log} 2>&1
+
         len="$(awk 'BEGIN{{RS=">";ORS=""}}{{print length($2)"\\n"}}' {input} | sort -T "$(dirname {output.filt})" | uniq -c | sort -k1,1n | tail -1 | awk '{{print $2}}')"
 
-        ( echo "`date -R`: Filtering by most occurred read length..." &&
         awk -v num="$len" \
         'BEGIN{{RS=">";ORS=""}}length($2)==num{{print ">"$0}}' \
-        {input} > {output.filt} &&
-        echo "`date -R`: Success!" ||
-        {{ echo "`date -R`: Filtering is failed..."; exit 1; }} ) \
-        > {log} 2>&1
-        
-        ( echo "`date -R`: Calculating dinucleotide abundance table..." &&
+        {input} > {output.filt}
+
         python3 {params.script} \
         -i {output.filt} \
         -k 2 \
-        -o {output.dinuc} &&
-        echo "`date -R`: Success! Dinucleotide abundance table is calculated." ||
-        {{ echo "`date -R`: Dinucleotide abundace table cannot be calculated..."; 
-        exit 1; }} ) >> {log} 2>&1
+        -o {output.dinuc}
 
-        ( echo "`date -R`: Calculating nucleotide abundance table..." &&
         python3 {params.script} \
         -i {output.filt} \
         -k 1 \
-        -o {output.nuc}  &&
-        echo "`date -R`: Success! Nucleotide abundance table is calculated." ||
-        {{ echo "`date -R`: Nucleotide abundace table cannot be calculated..."; \
-        exit 1; }} ) >> {log} 2>&1
+        -o {output.nuc}
         """
 
 

@@ -80,8 +80,7 @@ rule filter_sim:
         script=scriptPath("filter_bed.sh"),
     shell:
         """
-        (echo "`date -R`: Filtering simulated reads by chromosomes and mappability..." &&
-        bash {params.script} {input.bed} {output} {params.filt} "{input.mappability}" &&
-        echo "`date -R`: Success! Simulated reads are filtered." || 
-        {{ echo "`date -R`: Process failed..."; rm -f {output}; exit 1; }} ) > {log} 2>&1
+        exec > {log} 2>&1
+
+        bash {params.script} {input.bed} {output} {params.filt} "{input.mappability}"
         """
