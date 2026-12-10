@@ -49,10 +49,6 @@ set-resources:
     mem_mb: 16000
   mark_duplicates_pe:
     mem_mb: 16000
-  bam_correlation:
-    mem_mb: 16000
-  plot_bam_corr:
-    mem_mb: 16000
   genome_build:
     mem_mb: 12000
   bowtie2_se:

@@ -7,45 +7,18 @@ rule sra_se:
     benchmark:
         "logs/rule/sra_se/{samples}.benchmark.txt"
     wildcard_constraints:
-        samples="|".join([x for x in config["meta"].keys()]),
+        samples=getSRRSamples(config["meta"]),
     conda:
         "../envs/sra.yaml"
     threads: 6
     params:
         srr=lambda w: getSRR(w, config["meta"]),
-        name="{samples}",
-        outdir=lambda w, output: outDir(output[0]),
+        tmp=lambda w, output: f"{outDir(output[0])}/tmp/{w.samples}",
+        script=scriptPath("sra_download.sh"),
     shell:
         """
-        touch {params.outdir}/{params.name}.fastq
-        touch {log}
-
-        mkdir -p {params.outdir}/tmp
-
-        srrList=$(echo {params.srr} | tr ":" "\\n")
-        echo $srrList >> {log}
-
-        for srr in $srrList; do
-            (echo "`date -R`: Downloading $srr files..." &&
-            prefetch $srr \
-            -O {params.outdir}/tmp &&
-            vdb-validate {params.outdir}/tmp/$srr &&
-            fastq-dump \
-            {params.outdir}/tmp/${{srr}}/${{srr}}.sra \
-            --outdir {params.outdir}/tmp &&
-            echo "`date -R`: Download is successful!" ||
-            {{ echo "`date -R`: Process failed..."; exit 1; }} ) \
-            >> {log} 2>&1
-
-            cat {params.outdir}/tmp/${{srr}}.fastq >> {params.outdir}/{params.name}.fastq
-
-            rm {params.outdir}/tmp/${{srr}}.fastq ; done
-
-        (echo "`date -R`: Zipping srr file..." &&
-        gzip {params.outdir}/{params.name}.fastq &&
-        echo "`date -R`: Zipping is successful!" || 
-        {{ echo "`date -R`: Process failed..."; rm {output}; exit 1; }} ) \
-        >> {log} 2>&1
+        bash {params.script} single {params.srr} {params.tmp} \
+        {threads} {output} > {log} 2>&1
         """
 
 
@@ -58,55 +31,22 @@ rule sra_pe:
     benchmark:
         "logs/rule/sra_pe/{samples}.benchmark.txt"
     wildcard_constraints:
-        samples="|".join([x for x in config["meta"].keys()]),
+        samples=getSRRSamples(config["meta"]),
     conda:
         "../envs/sra.yaml"
     threads: 6
     params:
         srr=lambda w: getSRR(w, config["meta"]),
-        name="{samples}",
-        outdir=lambda w, output: outDir(output.read1),
+        tmp=lambda w, output: f"{outDir(output.read1)}/tmp/{w.samples}",
+        script=scriptPath("sra_download.sh"),
     shell:
         """
-        touch {params.outdir}/{params.name}_1.fastq
-        touch {params.outdir}/{params.name}_2.fastq
-        touch {log}
-        echo "`date -R`: paired-end layout" >> {log}
-
-        mkdir -p {params.outdir}/tmp
-
-        srrList=$(echo {params.srr} | tr ":" "\\n")
-        echo $srrList >> {log}
-
-        for srr in $srrList; do
-            (echo "`date -R`: Downloading $srr files..." &&
-            prefetch $srr \
-            -O {params.outdir}/tmp/ &&
-            vdb-validate {params.outdir}/tmp/$srr &&
-            fastq-dump \
-            {params.outdir}/tmp/${{srr}}/${{srr}}.sra \
-            --outdir {params.outdir}/tmp/ \
-            --split-files &&
-            echo "`date -R`: Download is successful!" ||
-            {{ echo "`date -R`: Process failed..."; exit 1; }}  ) \
-            >> {log} 2>&1
-
-            cat {params.outdir}/tmp/${{srr}}_1.fastq >> {params.outdir}/{params.name}_1.fastq
-            cat {params.outdir}/tmp/${{srr}}_2.fastq >> {params.outdir}/{params.name}_2.fastq
-
-            rm {params.outdir}/tmp/${{srr}}_1.fastq
-            rm {params.outdir}/tmp/${{srr}}_2.fastq ; done
-
-        (echo "`date -R`: Zipping srr file..." &&
-        gzip {params.outdir}/{params.name}_1.fastq &&
-        gzip {params.outdir}/{params.name}_2.fastq &&
-        echo "`date -R`: Zipping is successful!" || 
-        {{ echo "`date -R`: Process failed..."; exit 1; }}  ) \
-        >> {log} 2>&1
+        bash {params.script} paired {params.srr} {params.tmp} \
+        {threads} {output.read1} {output.read2} > {log} 2>&1
         """
 
 
-rule sra_se_input:
+use rule sra_se as sra_se_input with:
     output:
         "resources/input/{samples}.fastq.gz",
     log:
@@ -115,47 +55,13 @@ rule sra_se_input:
         "logs/rule/sra_se_input/{samples}.benchmark.txt"
     wildcard_constraints:
         samples="|".join(getPossibleInputNames(config["meta"])),
-    conda:
-        "../envs/sra.yaml"
-    threads: 6
     params:
-        name="{samples}",
-        outdir=lambda w, output: outDir(output[0]),
-    shell:
-        """
-        touch {params.outdir}/{params.name}.fastq
-        touch {log}
-
-        srrList=$(echo {params.name} | tr ":" "\\n")
-        echo "`date -R`: $srrList" >> {log}
-
-        mkdir -p {params.outdir}/tmp
-
-        for srr in $srrList; do
-            (echo "`date -R`: Downloading $srr files..." &&
-            prefetch $srr \
-            -O {params.outdir}/tmp/ &&
-            vdb-validate {params.outdir}/tmp/$srr &&
-            fastq-dump \
-            {params.outdir}/tmp/${{srr}}/${{srr}}.sra \
-            --outdir {params.outdir}/tmp/ &&
-            echo "`date -R`: Download is successful!" ||
-            {{ echo "`date -R`: Process failed..."; exit 1; }} ) \
-            >> {log} 2>&1
-
-            cat {params.outdir}/tmp/${{srr}}.fastq >> {params.outdir}/{params.name}.fastq
-
-            rm {params.outdir}/tmp/${{srr}}.fastq ; done
-
-        (echo "`date -R`: Zipping srr file..." &&
-        gzip {params.outdir}/{params.name}.fastq &&
-        echo "`date -R`: Zipping is successful!" || 
-        {{ echo "`date -R`: Process failed..."; rm {output}; exit 1; }} ) \
-        >> {log} 2>&1
-        """
+        srr="{samples}",
+        tmp=lambda w, output: f"{outDir(output[0])}/tmp/{w.samples}",
+        script=scriptPath("sra_download.sh"),
 
 
-rule sra_pe_input:
+use rule sra_pe as sra_pe_input with:
     output:
         read1="resources/input/{samples}_1.fastq.gz",
         read2="resources/input/{samples}_2.fastq.gz",
@@ -165,47 +71,10 @@ rule sra_pe_input:
         "logs/rule/sra_pe_input/{samples}.benchmark.txt"
     wildcard_constraints:
         samples="|".join(getPossibleInputNames(config["meta"])),
-    conda:
-        "../envs/sra.yaml"
-    threads: 6
     params:
-        name="{samples}",
-        outdir=lambda w, output: outDir(output.read1),
-    shell:
-        """
-        touch {params.outdir}/{params.name}_1.fastq
-        touch {params.outdir}/{params.name}_2.fastq
-        touch {log}
-        echo "`date -R`: paired-end layout" >> {log}
-
-        mkdir -p {params.outdir}/tmp/
-
-        srrList=$(echo {params.name} | tr ":" "\\n")
-        echo "`date -R`: $srrList" >> {log}
-
-        for srr in $srrList; do
-            (echo "`date -R`: Downloading $srr files..." &&
-            prefetch $srr \
-            -O {params.outdir}/tmp/ &&
-            vdb-validate {params.outdir}/tmp/$srr &&
-            fastq-dump \
-            {params.outdir}/tmp/${{srr}}/${{srr}}.sra \
-            --outdir {params.outdir}/tmp/ \
-            --split-files &&
-            echo "`date -R`: Download is successful!" ||
-            {{ echo "`date -R`: Process failed..."; exit 1; }}  ) \
-            >> {log} 2>&1
-
-            cat {params.outdir}/tmp/${{srr}}_1.fastq >> {params.outdir}/{params.name}_1.fastq
-            cat {params.outdir}/tmp/${{srr}}_2.fastq >> {params.outdir}/{params.name}_2.fastq ; done
-
-        (echo "`date -R`: Zipping srr file..." &&
-        gzip {params.outdir}/{params.name}_1.fastq &&
-        gzip {params.outdir}/{params.name}_2.fastq &&
-        echo "`date -R`: Zipping is successful!" || 
-        {{ echo "`date -R`: Process failed..."; exit 1; }}  ) \
-        >> {log} 2>&1
-        """
+        srr="{samples}",
+        tmp=lambda w, output: f"{outDir(output.read1)}/tmp/{w.samples}",
+        script=scriptPath("sra_download.sh"),
 
 
 rule rename_raw:
@@ -227,7 +96,7 @@ rule rename_raw:
         """
 
 
-rule rename_raw_input:
+use rule rename_raw as rename_raw_input with:
     input:
         r1="resources/input/{samples}_R1.fastq.gz",
         r2="resources/input/{samples}_R2.fastq.gz",
@@ -238,9 +107,3 @@ rule rename_raw_input:
         "logs/rule/rename_raw_input/{samples}.log",
     benchmark:
         "logs/rule/rename_raw_input/{samples}.benchmark.txt"
-    shell:
-        """
-        ln -f {input.r1} {output.r1}
-
-        ln -f {input.r2} {output.r2}
-        """

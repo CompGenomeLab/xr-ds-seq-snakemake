@@ -1,78 +1,72 @@
 #!/usr/bin/env bash
+# Simulates reads with the same sequence content as a sample's reads, either
+# from the genome or from a simulation input's reads.
+#
+# Usage: simulation.sh <in.bed> <genome.fa> <regions.ron|input.fasta> \
+#                      <bowtie2 index prefix> <out.bed> <out.fa> <log>
+#
+#   regions.ron   simulate from the genome, in the regions of this index
+#   input.fasta   simulate from these input reads, then map the simulated
+#                 reads back to the genome with bowtie2
+#
+# Intermediate files are removed when the script exits, whether it succeeds
+# or fails.
 
-set -e 
+set -euo pipefail
 
-( echo "`date -R`: Converting $1 to fasta format..." &&
+bed=$1
+genome=$2
+source=$3
+index=$4
+out_bed=$5
+out_fa=$6
+log=$7
+
+exec > "$log" 2>&1
+
+trap 'rm -f "$bed.fa" "$out_fa.sam" "$out_fa.bam" "${out_fa}_sorted.bam" "${out_fa}_sorted.bam.bai"' EXIT
+
 bedtools getfasta \
--fi $2 \
--bed $1 \
--fo $1.fa \
--s &&
-echo "`date -R`: Success! $1 is converted." || 
-{ echo "`date -R`: Process failed..."; exit 1; }  ) > $7 2>&1
+-fi "$genome" \
+-bed "$bed" \
+-fo "$bed.fa" \
+-s
 
-#echo "$3"  >> $7 2>&1
+if [[ "$source" == *.ron ]]; then
 
-if [[ "$3" == *.ron ]];
-then
-
-    ( echo "`date -R`: Simulating reads according to reference genome..." &&
     boquila \
-    --fasta $1.fa \
-    --bed $5 \
-    --ref $2 \
+    --fasta "$bed.fa" \
+    --bed "$out_bed" \
+    --ref "$genome" \
     --seed 1 \
     --kmer 2 \
-    --regions $3 \
-    > $6 &&
-    { echo "`date -R`: Success! Simulation is done."; rm $1.fa; } || 
-    { echo "`date -R`: Process failed..."; rm $5; rm $6; exit 1; } ) >> $7 2>&1
+    --regions "$source" \
+    > "$out_fa"
 
 else
 
-    #echo "Input" 
-
-    ( echo "`date -R`: Simulating reads with input file..." &&
     boquila \
-    --fasta $1.fa \
+    --fasta "$bed.fa" \
     --inseqFasta \
-    --inseq $3 \
+    --inseq "$source" \
     --seed 1 \
     --kmer 2 \
-    > $6 &&
-    { echo "`date -R`: Success! Simulation is done."; rm $1.fa; }  || 
-    { echo "`date -R`: Process failed..."; rm $6; exit 1; }  ) >> $7 2>&1
+    > "$out_fa"
 
-    ( echo "`date -R`: Aligning fasta file..." &&
     bowtie2 \
     -p 16 \
     --seed 1 \
     --reorder \
-    -x $4 \
-    -f $6 -S $6.sam &&
-    echo "`date -R`: Success! Alignment is done." || 
-    { echo "`date -R`: Process failed..."; exit 1; }  ) >> $7 2>&1
+    -x "$index" \
+    -f "$out_fa" -S "$out_fa.sam"
 
-    ( echo "`date -R`: Converting sam to bam..." &&
-    samtools view -Sbh -o $6.bam $6.sam &&
-    { echo "`date -R`: Success! Conversion is done."; rm $6.sam; } || 
-    { echo "`date -R`: Process failed..."; exit 1; }  ) >> $7 2>&1
+    samtools view -Sbh -o "$out_fa.bam" "$out_fa.sam"
 
-    ( echo "`date -R`: Sorting (coordinates) bam file..." &&
-    samtools sort $6.bam > $6_sorted.bam &&
-    { echo "`date -R`: Success! Bam file is sorted."; rm $6.bam; } || 
-    { echo "`date -R`: Process failed..."; exit 1; }  ) >> $7 2>&1
+    samtools sort "$out_fa.bam" > "${out_fa}_sorted.bam"
 
-    ( echo "`date -R`: Index bam file..." &&
-    samtools index $6_sorted.bam $6_sorted.bam.bai &&
-    echo "`date -R`: Success! Bam file is sorted." || 
-    { echo "`date -R`: Process failed..."; exit 1; }  ) >> $7 2>&1
+    samtools index "${out_fa}_sorted.bam" "${out_fa}_sorted.bam.bai"
 
-    ( echo "`date -R`: Processing bam file..." && 
-    samtools view -b $6_sorted.bam |
-    bedtools bamtobed > $5 &&
-    { echo "`date -R`: Success! Bam file converted to bed format."; \
-    rm $6_sorted.bam; rm $6_sorted.bam.bai; } || 
-    { echo "`date -R`: Process failed..."; rm $5; exit 1; }  ) >> $7 2>&1
+    samtools view -b "${out_fa}_sorted.bam" |
+    bedtools bamtobed > "$out_bed"
 
 fi

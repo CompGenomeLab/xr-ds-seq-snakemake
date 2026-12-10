@@ -1,7 +1,0 @@
-name: deeptools
-channels:
-  - conda-forge
-  - bioconda
-  - nodefaults
-dependencies:
-  - bioconda::deeptools ==3.5.6

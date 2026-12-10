@@ -42,8 +42,10 @@ $defs:
       srr_id:
         type: string
         description: >
-          SRR id of the sample; several ids are joined with ":". Not needed
-          when the fastq file is already in resources/samples/.
+          Optional SRR id of the sample; several ids are joined with ":".
+          Without it, the fastq must already be in resources/samples/ as
+          {sample}.fastq.gz (single-end) or {sample}_1/_2.fastq.gz or
+          {sample}_R1/_R2.fastq.gz (paired-end).
       method:
         type: string
         pattern: "(?i)^(xr|ds)$"
