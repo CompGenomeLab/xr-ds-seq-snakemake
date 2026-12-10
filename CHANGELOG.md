@@ -16,6 +16,21 @@ described only by their tags.
   `srr_id`, so such a sample fails the dry run with a `MissingInputException`
   that names the file. The download rules also fail on an empty SRR list or
   an empty output (#3).
+- The SRA download rules left every `.sra` file (and, in `sra_pe_input`,
+  both uncompressed mates) in `resources/*/tmp/`, about 130 GB for one
+  large paired-end input run. Each job now uses its own tmp directory,
+  removes each run's files once they are compressed, and removes the tmp
+  directory and any partial output when it fails (#4).
+- `prefetch` no longer stops at its default 20 GB limit for large runs.
+
+### Changed
+
+- The SRA download rules share one script, `sra_download.sh`. It extracts
+  with `fasterq-dump --threads` and compresses with `pigz` (both mates at
+  once) straight into the output, instead of single-threaded `gzip` on an
+  extra uncompressed copy, which took about 4 of 5.5 hours for a 149 M
+  read-pair run. The reads written are unchanged. The `sra` env adds
+  `pigz`, so the container image is rebuilt at the next release (#4).
 
 ## [1.0.1] - 2026-12-10
 

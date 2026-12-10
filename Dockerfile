@@ -1,6 +1,6 @@
 FROM condaforge/miniforge3:26.9.4-2
 LABEL io.github.snakemake.containerized="true"
-LABEL io.github.snakemake.conda_env_hash="06110c5094b98d3bf26eedfa7785b22f843957067b2b092fce5eba59259b990d"
+LABEL io.github.snakemake.conda_env_hash="a88979c57960d50011a7dc6434746a11b10713290c968fa43e6db773dae82e0e"
 # Conda environment:
 #   source: workflow/envs/bedGraphToBigWig.yaml
 #   prefix: /conda-envs/0671a1d531fae9081e0285c17d222623
@@ -95,7 +95,7 @@ RUN mkdir -p /conda-envs/6579b1863dd84e43e8c35cd1e4480da9
 COPY workflow/envs/preprocess.yaml /conda-envs/6579b1863dd84e43e8c35cd1e4480da9/environment.yaml
 # Conda environment:
 #   source: workflow/envs/sra.yaml
-#   prefix: /conda-envs/37da77a651307755a9d00eddfe1ecf50
+#   prefix: /conda-envs/4c62834d73d2a37192f2059b65519fe8
 #   name: sra
 #   channels:
 #     - conda-forge
@@ -103,8 +103,9 @@ COPY workflow/envs/preprocess.yaml /conda-envs/6579b1863dd84e43e8c35cd1e4480da9/
 #     - nodefaults
 #   dependencies:
 #     - bioconda::sra-tools ==3.2.1
-RUN mkdir -p /conda-envs/37da77a651307755a9d00eddfe1ecf50
-COPY workflow/envs/sra.yaml /conda-envs/37da77a651307755a9d00eddfe1ecf50/environment.yaml
+#     - conda-forge::pigz ==2.8
+RUN mkdir -p /conda-envs/4c62834d73d2a37192f2059b65519fe8
+COPY workflow/envs/sra.yaml /conda-envs/4c62834d73d2a37192f2059b65519fe8/environment.yaml
 # Conda environment:
 #   source: workflow/envs/utils.yaml
 #   prefix: /conda-envs/e55d589b02ad86744925307042967892
@@ -127,6 +128,6 @@ RUN conda env create --prefix /conda-envs/0671a1d531fae9081e0285c17d222623 --fil
     conda env create --prefix /conda-envs/c92ecd4a61b641ee86e20e2718123db8 --file /conda-envs/c92ecd4a61b641ee86e20e2718123db8/environment.yaml && \
     conda env create --prefix /conda-envs/e4125f0761c4bcb2ef9af4047590c1b3 --file /conda-envs/e4125f0761c4bcb2ef9af4047590c1b3/environment.yaml && \
     conda env create --prefix /conda-envs/6579b1863dd84e43e8c35cd1e4480da9 --file /conda-envs/6579b1863dd84e43e8c35cd1e4480da9/environment.yaml && \
-    conda env create --prefix /conda-envs/37da77a651307755a9d00eddfe1ecf50 --file /conda-envs/37da77a651307755a9d00eddfe1ecf50/environment.yaml && \
+    conda env create --prefix /conda-envs/4c62834d73d2a37192f2059b65519fe8 --file /conda-envs/4c62834d73d2a37192f2059b65519fe8/environment.yaml && \
     conda env create --prefix /conda-envs/e55d589b02ad86744925307042967892 --file /conda-envs/e55d589b02ad86744925307042967892/environment.yaml && \
     conda clean --all -y

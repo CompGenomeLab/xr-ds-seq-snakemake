@@ -13,45 +13,12 @@ rule sra_se:
     threads: 6
     params:
         srr=lambda w: getSRR(w, config["meta"]),
-        name="{samples}",
-        outdir=lambda w, output: outDir(output[0]),
+        tmp=lambda w, output: f"{outDir(output[0])}/tmp/{w.samples}",
+        script=scriptPath("sra_download.sh"),
     shell:
         """
-        touch {params.outdir}/{params.name}.fastq
-        touch {log}
-
-        mkdir -p {params.outdir}/tmp
-
-        srrList=$(echo {params.srr} | tr ":" "\\n")
-        echo $srrList >> {log}
-
-        if [ -z "$srrList" ]; then
-            echo "`date -R`: No SRR id given..." >> {log}
-            exit 1
-        fi
-
-        for srr in $srrList; do
-            (echo "`date -R`: Downloading $srr files..." &&
-            prefetch $srr \
-            -O {params.outdir}/tmp &&
-            vdb-validate {params.outdir}/tmp/$srr &&
-            fastq-dump \
-            {params.outdir}/tmp/${{srr}}/${{srr}}.sra \
-            --outdir {params.outdir}/tmp &&
-            echo "`date -R`: Download is successful!" ||
-            {{ echo "`date -R`: Process failed..."; exit 1; }} ) \
-            >> {log} 2>&1
-
-            cat {params.outdir}/tmp/${{srr}}.fastq >> {params.outdir}/{params.name}.fastq
-
-            rm {params.outdir}/tmp/${{srr}}.fastq ; done
-
-        (echo "`date -R`: Zipping srr file..." &&
-        gzip {params.outdir}/{params.name}.fastq &&
-        [ -n "$(zcat {output} | head -c 1)" ] &&
-        echo "`date -R`: Zipping is successful!" || 
-        {{ echo "`date -R`: Process failed..."; rm {output}; exit 1; }} ) \
-        >> {log} 2>&1
+        bash {params.script} single {params.srr} {params.tmp} \
+        {threads} {output} > {log} 2>&1
         """
 
 
@@ -70,52 +37,12 @@ rule sra_pe:
     threads: 6
     params:
         srr=lambda w: getSRR(w, config["meta"]),
-        name="{samples}",
-        outdir=lambda w, output: outDir(output.read1),
+        tmp=lambda w, output: f"{outDir(output.read1)}/tmp/{w.samples}",
+        script=scriptPath("sra_download.sh"),
     shell:
         """
-        touch {params.outdir}/{params.name}_1.fastq
-        touch {params.outdir}/{params.name}_2.fastq
-        touch {log}
-        echo "`date -R`: paired-end layout" >> {log}
-
-        mkdir -p {params.outdir}/tmp
-
-        srrList=$(echo {params.srr} | tr ":" "\\n")
-        echo $srrList >> {log}
-
-        if [ -z "$srrList" ]; then
-            echo "`date -R`: No SRR id given..." >> {log}
-            exit 1
-        fi
-
-        for srr in $srrList; do
-            (echo "`date -R`: Downloading $srr files..." &&
-            prefetch $srr \
-            -O {params.outdir}/tmp/ &&
-            vdb-validate {params.outdir}/tmp/$srr &&
-            fastq-dump \
-            {params.outdir}/tmp/${{srr}}/${{srr}}.sra \
-            --outdir {params.outdir}/tmp/ \
-            --split-files &&
-            echo "`date -R`: Download is successful!" ||
-            {{ echo "`date -R`: Process failed..."; exit 1; }}  ) \
-            >> {log} 2>&1
-
-            cat {params.outdir}/tmp/${{srr}}_1.fastq >> {params.outdir}/{params.name}_1.fastq
-            cat {params.outdir}/tmp/${{srr}}_2.fastq >> {params.outdir}/{params.name}_2.fastq
-
-            rm {params.outdir}/tmp/${{srr}}_1.fastq
-            rm {params.outdir}/tmp/${{srr}}_2.fastq ; done
-
-        (echo "`date -R`: Zipping srr file..." &&
-        gzip {params.outdir}/{params.name}_1.fastq &&
-        gzip {params.outdir}/{params.name}_2.fastq &&
-        [ -n "$(zcat {output.read1} | head -c 1)" ] &&
-        [ -n "$(zcat {output.read2} | head -c 1)" ] &&
-        echo "`date -R`: Zipping is successful!" || 
-        {{ echo "`date -R`: Process failed..."; rm -f {output}; exit 1; }}  ) \
-        >> {log} 2>&1
+        bash {params.script} paired {params.srr} {params.tmp} \
+        {threads} {output.read1} {output.read2} > {log} 2>&1
         """
 
 
@@ -132,40 +59,13 @@ rule sra_se_input:
         "../envs/sra.yaml"
     threads: 6
     params:
-        name="{samples}",
-        outdir=lambda w, output: outDir(output[0]),
+        srr="{samples}",
+        tmp=lambda w, output: f"{outDir(output[0])}/tmp/{w.samples}",
+        script=scriptPath("sra_download.sh"),
     shell:
         """
-        touch {params.outdir}/{params.name}.fastq
-        touch {log}
-
-        srrList=$(echo {params.name} | tr ":" "\\n")
-        echo "`date -R`: $srrList" >> {log}
-
-        mkdir -p {params.outdir}/tmp
-
-        for srr in $srrList; do
-            (echo "`date -R`: Downloading $srr files..." &&
-            prefetch $srr \
-            -O {params.outdir}/tmp/ &&
-            vdb-validate {params.outdir}/tmp/$srr &&
-            fastq-dump \
-            {params.outdir}/tmp/${{srr}}/${{srr}}.sra \
-            --outdir {params.outdir}/tmp/ &&
-            echo "`date -R`: Download is successful!" ||
-            {{ echo "`date -R`: Process failed..."; exit 1; }} ) \
-            >> {log} 2>&1
-
-            cat {params.outdir}/tmp/${{srr}}.fastq >> {params.outdir}/{params.name}.fastq
-
-            rm {params.outdir}/tmp/${{srr}}.fastq ; done
-
-        (echo "`date -R`: Zipping srr file..." &&
-        gzip {params.outdir}/{params.name}.fastq &&
-        [ -n "$(zcat {output} | head -c 1)" ] &&
-        echo "`date -R`: Zipping is successful!" || 
-        {{ echo "`date -R`: Process failed..."; rm {output}; exit 1; }} ) \
-        >> {log} 2>&1
+        bash {params.script} single {params.srr} {params.tmp} \
+        {threads} {output} > {log} 2>&1
         """
 
 
@@ -183,44 +83,13 @@ rule sra_pe_input:
         "../envs/sra.yaml"
     threads: 6
     params:
-        name="{samples}",
-        outdir=lambda w, output: outDir(output.read1),
+        srr="{samples}",
+        tmp=lambda w, output: f"{outDir(output.read1)}/tmp/{w.samples}",
+        script=scriptPath("sra_download.sh"),
     shell:
         """
-        touch {params.outdir}/{params.name}_1.fastq
-        touch {params.outdir}/{params.name}_2.fastq
-        touch {log}
-        echo "`date -R`: paired-end layout" >> {log}
-
-        mkdir -p {params.outdir}/tmp/
-
-        srrList=$(echo {params.name} | tr ":" "\\n")
-        echo "`date -R`: $srrList" >> {log}
-
-        for srr in $srrList; do
-            (echo "`date -R`: Downloading $srr files..." &&
-            prefetch $srr \
-            -O {params.outdir}/tmp/ &&
-            vdb-validate {params.outdir}/tmp/$srr &&
-            fastq-dump \
-            {params.outdir}/tmp/${{srr}}/${{srr}}.sra \
-            --outdir {params.outdir}/tmp/ \
-            --split-files &&
-            echo "`date -R`: Download is successful!" ||
-            {{ echo "`date -R`: Process failed..."; exit 1; }}  ) \
-            >> {log} 2>&1
-
-            cat {params.outdir}/tmp/${{srr}}_1.fastq >> {params.outdir}/{params.name}_1.fastq
-            cat {params.outdir}/tmp/${{srr}}_2.fastq >> {params.outdir}/{params.name}_2.fastq ; done
-
-        (echo "`date -R`: Zipping srr file..." &&
-        gzip {params.outdir}/{params.name}_1.fastq &&
-        gzip {params.outdir}/{params.name}_2.fastq &&
-        [ -n "$(zcat {output.read1} | head -c 1)" ] &&
-        [ -n "$(zcat {output.read2} | head -c 1)" ] &&
-        echo "`date -R`: Zipping is successful!" || 
-        {{ echo "`date -R`: Process failed..."; rm -f {output}; exit 1; }}  ) \
-        >> {log} 2>&1
+        bash {params.script} paired {params.srr} {params.tmp} \
+        {threads} {output.read1} {output.read2} > {log} 2>&1
         """
 
 
