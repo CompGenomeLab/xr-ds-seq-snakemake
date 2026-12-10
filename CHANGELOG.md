@@ -8,6 +8,17 @@ described only by their tags.
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-10
+
+### Fixed
+
+- Container image envs were not found when this workflow is used as a
+  `github()` module ("Unable to find environment in container image").
+  Snakemake reads module files through `git show`, which drops the final
+  newline, so every env hashed differently from the image. Env files now
+  end without a newline (CI-enforced), the Dockerfile is regenerated, and
+  the image is `:v1.0.1`.
+
 ## [1.0] - 2026-12-09
 
 Changes since v0.9.
@@ -82,5 +93,6 @@ Changes since v0.9.
   search notebooks, `report/`, and the old generated rule tests.
 - `workflow/envs/user-settings.mkfg`; sra-tools needs no configuration file.
 
-[Unreleased]: https://github.com/CompGenomeLab/xr-ds-seq-snakemake/compare/v1.0...dev
+[Unreleased]: https://github.com/CompGenomeLab/xr-ds-seq-snakemake/compare/v1.0.1...dev
+[1.0.1]: https://github.com/CompGenomeLab/xr-ds-seq-snakemake/compare/v1.0...v1.0.1
 [1.0]: https://github.com/CompGenomeLab/xr-ds-seq-snakemake/compare/v0.9...v1.0
