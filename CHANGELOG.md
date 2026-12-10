@@ -32,6 +32,14 @@ described only by their tags.
   read-pair run. The reads written are unchanged. The `sra` env adds
   `pigz`, so the container image is rebuilt at the next release (#4).
 
+### Removed
+
+- The analyses across all samples (`index_bam`, `bam_correlation`,
+  `plot_bam_corr`: multiBamSummary correlation and PCA plots), which no
+  target requested. The workflow processes each sample on its own. The
+  `deeptools` env and its report captions are gone too, so the container
+  image no longer carries deeptools.
+
 ## [1.0.1] - 2026-12-10
 
 ### Fixed

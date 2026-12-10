@@ -273,7 +273,7 @@ def input4rule(
     """
     Retreives the input file/s for given rule.
 
-    Used rules: sort_filter, bed2fasta_input, bam_correlation, nucleotide_table,
+    Used rules: sort_filter, bed2fasta_input, nucleotide_table,
                 simulation_ds, simulation_xr
     """
 
@@ -293,30 +293,6 @@ def input4rule(
 
         lo = "se" if layout == "single" else "pe"
         return f"results/input/{{samples}}/{{samples}}_{{build}}_{lo}.bed"
-
-    elif rule_name == "bam_correlation":
-
-        inputList = []
-        for sample in metadata.keys():
-            lo = "se" if metadata[sample]["layout"].lower() == "single" else "pe"
-            method = metadata[sample]["method"].upper()
-            inputList.append(
-                f"results/{method}/{sample}/{sample}_cutadapt_{lo}_{build}_sorted.bam"
-            )
-
-        return inputList
-
-    elif rule_name == "bam_correlation_idx":
-
-        inputList = []
-        for sample in metadata.keys():
-            lo = "se" if metadata[sample]["layout"].lower() == "single" else "pe"
-            method = metadata[sample]["method"].upper()
-            inputList.append(
-                f"results/{method}/{sample}/{sample}_cutadapt_{lo}_{build}_sorted.bam.bai"
-            )
-
-        return inputList
 
     elif rule_name == "nucleotide_table":
 
@@ -432,15 +408,6 @@ def allInput(build, metadata):
             inputList.append(f"{sdir}/{sprefix}_sim_plus.bw")
             inputList.append(f"{sdir}/{sprefix}_sim_minus.bw")
 
-    # if len(metadata.keys()) > 1:
-
-    #     inputList.append(f"{sdir}/scatterplot_PearsonCorr_bigwigScores.pdf")
-    #     inputList.append(f"{sdir}/PearsonCorr_bigwigScores.tab")
-    #     inputList.append(f"{sdir}/heatmap_SpearmanCorr_readCounts.pdf")
-    #     inputList.append(f"{sdir}/SpearmanCorr_readCounts.tab")
-    #     inputList.append(f"{sdir}/PCA_readCounts.pdf")
-
-    # print(inputList)
     return inputList
 
 ################################################################################
