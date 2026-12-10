@@ -54,7 +54,9 @@ jobs:
           for f in workflow/envs/*.yaml; do
             if [ -z "$(tail -c1 "$f")" ]; then echo "$f ends with a newline"; bad=1; fi
           done
-          exit $bad
+          # No `exit`: in this login shell (bash -el) it runs ~/.bash_logout,
+          # whose status (1 on the runner) would replace ours.
+          [ "$bad" -eq 0 ]
       - name: Unit tests
         run: pytest -rA .tests/unit/test_scripts.py
       - name: Dry-run tests
